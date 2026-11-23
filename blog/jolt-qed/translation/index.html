@@ -208,6 +208,27 @@
     
   </li>
   
+  <li class="toc-level-2">
+    <a href="#further-changes-to-the-translation">Further Changes To The Translation</a>
+    
+      
+<ol>
+  
+  <li class="toc-level-3">
+    <a href="#why-did-we-change">Why did we change</a>
+    
+  </li>
+  
+  <li class="toc-level-3">
+    <a href="#why-is-this-harmless">Why is this harmless</a>
+    
+  </li>
+  
+</ol>
+
+    
+  </li>
+  
 </ol>
 
     </nav>
@@ -680,6 +701,60 @@ We copied only <code>LeanRV64D/</code> into <code>jolt-qed</code>, so <code>jolt
 <figure class="image-figure" style="max-width: 90%">
   <img src="./overview.svg" alt="" loading="lazy" decoding="async">
 </figure>
+<h2 id="further-changes-to-the-translation">Further Changes To The Translation</h2>
+<p>In <a rel="noopener noreferrer external" target="_blank" href="https://github.com/LayerZero-Labs/jolt-qed/pull/70">#PR 70</a>, we change the trusted transpilation with a <a rel="noopener noreferrer external" target="_blank" href="https://github.com/LayerZero-Labs/jolt-qed/pull/70/changes#diff-dbd3cb7c9c63079e73014dece0dc0fae978d560fa7c8da63dacbd929fa231738R78">sed script</a>.
+The effect of this script is that in <code>LeanRV64D/RvfiDii.lean</code>, changes lines of the following form</p>
+<pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="lean"><span class="giallo-l"><span>  (pure (print_bits </span><span style="color: #032F62;">&quot;rvfi_intr     : &quot;</span></span></code></pre>
+<p>to</p>
+<pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="lean"><span class="giallo-l"><span>  (discard &lt;| pure (print_bits </span><span style="color: #032F62;">&quot;rvfi_intr     : &quot;</span></span></code></pre>
+<p>There were 18 lines changed.
+As we have just changed the <a rel="noopener noreferrer external" target="_blank" href="https://randomwalks.xyz/blog/jolt-qed/translation/">trusted transpilation process</a>, we must</p>
+<ol>
+<li>Show that this change does not meaningfully change anything.</li>
+<li>Justify why we needed to make this change in the first place.</li>
+</ol>
+<h3 id="why-did-we-change">Why did we change</h3>
+<p>The version of Lean we are using has a bug which is documented here.
+<a rel="noopener noreferrer external" target="_blank" href="https://github.com/leanprover/lean4/blob/v4.35.0/src/Lean/Elab/Do/Basic.lean#L531-L571"><code>DoElemCont.mkBindUnlessPure</code></a> in Lean 4.35.
+It was reported as <a rel="noopener noreferrer external" target="_blank" href="https://github.com/leanprover/lean4/issues/13858">lean4#13858</a> and fixed by <a rel="noopener noreferrer external" target="_blank" href="https://github.com/leanprover/lean4/pull/15682">lean4#15682</a>, which is not in Lean 4.35.</p>
+<p>The issue at hand</p>
+<blockquote>
+<p>A do block that only consists of pure ()s take a time exponential in the amount pure ()s.
+This is due to mkBindUnlessPure running the continuation twice, even if it is non-duplicable.</p>
+</blockquote>
+<p>Imagine a <code>do</code> block <code>s1 e1 s2 e2 s3</code>, where each <code>s</code> is a <code>pure ()</code> statement and each <code>e</code> is a statement that is not a <code>pure</code>, like the register reads in our code linked above.
+Lean with the bug elaborates it like this, where each node is one elaboration of that statement.</p>
+<pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="plain"><span class="giallo-l"><span>s1</span></span>
+<span class="giallo-l"><span>├── e1</span></span>
+<span class="giallo-l"><span>│   └── s2</span></span>
+<span class="giallo-l"><span>│       ├── e2</span></span>
+<span class="giallo-l"><span>│       │   └── s3</span></span>
+<span class="giallo-l"><span>│       └── e2</span></span>
+<span class="giallo-l"><span>│           └── s3</span></span>
+<span class="giallo-l"><span>└── e1</span></span>
+<span class="giallo-l"><span>    └── s2</span></span>
+<span class="giallo-l"><span>        ├── e2</span></span>
+<span class="giallo-l"><span>        │   └── s3</span></span>
+<span class="giallo-l"><span>        └── e2</span></span>
+<span class="giallo-l"><span>            └── s3</span></span></code></pre>
+<p>With 18 such statements in <code>print_rvfi_exec</code>, the last one is elaborated 2^17 times, about 131,000.</p>
+<p>Our solution to compose the <code>pure</code> inside a <code>discard</code> statement means that
+Lean does not treat <code>discard &lt;| pure (...)</code> as a <code>pure (...)</code> statement.
+So the duplication is gone, and then this reduces the compile time.</p>
+<p>In the tree below, each <code>s</code> now stands for <code>discard &lt;| pure ()</code>.
+Each statement elaborates the rest of the block once, so the tree is a line.</p>
+<pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="plain"><span class="giallo-l"><span>s1</span></span>
+<span class="giallo-l"><span>└── e1</span></span>
+<span class="giallo-l"><span>    └── s2</span></span>
+<span class="giallo-l"><span>        └── e2</span></span>
+<span class="giallo-l"><span>            └── s3</span></span></code></pre><h3 id="why-is-this-harmless">Why is this harmless</h3>
+<p><a rel="noopener noreferrer external" target="_blank" href="https://github.com/leanprover/lean4/blob/v4.35.0/src/Init/Control/Basic.lean#L86-L87"><code>discard</code></a> takes an action and gives back an action that does the same thing but returns <code>()</code> instead of the action’s result.
+For example, <code>readReg r</code> reads register <code>r</code> and returns its value.
+<code>discard (readReg r)</code> also reads register <code>r</code>, but it throws the value away and returns <code>()</code>.</p>
+<p>In our case, the action is <code>pure (print_bits ...)</code>.
+It already does nothing and already returns <code>()</code>.
+So wrapping it in <code>discard</code> does not change what it does, it just stops continuations running twice, thereby stopping branching factor of 2 blowup.
+The wrapper only hides the <code>pure</code> from Lean’s check, so Lean does not take the slow path.</p>
 <section class="footnotes">
 <ol class="footnotes-list">
 <li id="fn-thanks">
