@@ -229,13 +229,83 @@
     
   </li>
   
+  <li class="toc-level-2">
+    <a href="#the-second-patch">The Second Patch</a>
+    
+      
+<ol>
+  
+  <li class="toc-level-3">
+    <a href="#the-extras-lean-file">The Extras Lean file</a>
+    
+  </li>
+  
+</ol>
+
+    
+  </li>
+  
+  <li class="toc-level-2">
+    <a href="#sail-specification-changes">Sail Specification Changes</a>
+    
+      
+<ol>
+  
+  <li class="toc-level-3">
+    <a href="#file-changed-model-sys-sys-reservation-sail">File Changed — model/sys/sys_reservation.sail</a>
+    
+  </li>
+  
+  <li class="toc-level-3">
+    <a href="#some-other-facts">Some Other Facts</a>
+    
+  </li>
+  
+  <li class="toc-level-3">
+    <a href="#file-changed-model-core-platform-config-sail">File Changed — model/core/platform_config.sail</a>
+    
+  </li>
+  
+  <li class="toc-level-3">
+    <a href="#file-changed-model-sys-vmem-utils-sail">File Changed — model/sys/vmem_utils.sail</a>
+    
+  </li>
+  
+  <li class="toc-level-3">
+    <a href="#file-changed-model-extensions-i-base-insts-sail">File Changed — model/extensions/I/base_insts.sail</a>
+    
+  </li>
+  
+  <li class="toc-level-3">
+    <a href="#file-changed-model-core-sys-regs-sail">File Changed — model/core/sys_regs.sail</a>
+    
+  </li>
+  
+  <li class="toc-level-3">
+    <a href="#file-changed-model-postlude-validate-config-sail">File Changed — model/postlude/validate_config.sail</a>
+    
+  </li>
+  
+</ol>
+
+    
+  </li>
+  
+  <li class="toc-level-2">
+    <a href="#a-slight-issue">A Slight Issue</a>
+    
+  </li>
+  
 </ol>
 
     </nav>
     
 
     <div class="prose">
-      <p>Since we started <code>jolt-qed</code> sometime around April of 2026, there have been improvements to Lean and the compiler.
+      <aside class="callout theorem-block callout-box thm-box">
+  <p>The newer sections need clean up, and need to be proof read.</p>
+</aside>
+<p>Since we started <code>jolt-qed</code> sometime around April of 2026, there have been improvements to Lean and the compiler.
 <a rel="noopener noreferrer external" target="_blank" href="https://quangvdao.github.io/">Quang Dao</a><sup class="footnote-reference" id="fr-thanks-1"><a href="https://randomwalks.xyz/blog/jolt-qed/translation/#fn-thanks">[1]</a></sup> generously took the time to upgrade <a rel="noopener noreferrer external" target="_blank" href="https://github.com/LayerZero-Labs/jolt-qed/">jolt-qed</a> to use Lean version 4.35 (from 4.29), and a more up to date version of the sail compiler (<a rel="noopener noreferrer external" target="_blank" href="https://github.com/LayerZero-Labs/jolt-qed/pull/36">PR #36</a>).
 Additionally, Mathlib and lean-sail (the runtime library for the generated Lean code) were also upgraded.
 <a href="https://randomwalks.xyz/blog/sail-to-lean/">Last time</a>, we did a poor job of describing how we got our “trusted” Lean code for the RISC-V instruction set architecture (ISA)<sup class="footnote-reference" id="fr-rush-1"><a href="https://randomwalks.xyz/blog/jolt-qed/translation/#fn-rush">[2]</a></sup>.
@@ -249,16 +319,25 @@ It has an Intel Core i7-14700K (20 cores, 28 hardware threads) CPU and about 62.
 Broadly, there are four types of files.</p>
 <ul>
 <li>
-<p>Specification files written written in the Sail language<sup class="footnote-reference" id="fr-sail-1"><a href="https://randomwalks.xyz/blog/jolt-qed/translation/#fn-sail">[3]</a></sup>. These are the ground truth for the RISC-V ISA. These files are maintained in the <a rel="noopener noreferrer external" target="_blank" href="https://github.com/riscv/sail-riscv/tree/266473f8b2872ac25f5cfaf5a4293d6421a40b5d">sail-riscv</a> repository.</p>
+<p>Specification files written written in the Sail language<sup class="footnote-reference" id="fr-sail-1"><a href="https://randomwalks.xyz/blog/jolt-qed/translation/#fn-sail">[3]</a></sup>.
+These are the ground truth for the RISC-V ISA.
+These files are maintained in the <a rel="noopener noreferrer external" target="_blank" href="https://github.com/riscv/sail-riscv/tree/266473f8b2872ac25f5cfaf5a4293d6421a40b5d">sail-riscv</a> repository.</p>
 </li>
 <li>
-<p>Source code for the Sail compiler. We build this source to get an executable which is our compiler. This compiler takes the Sail specification as input, and outputs a RISC-V specification in Lean, C and other languages. The source code for the compiler is maintained by in the <a rel="noopener noreferrer external" target="_blank" href="https://github.com/rems-project/sail">rems-project/sail</a> repository.</p>
+<p>Source code for the Sail compiler.
+We build this source to get an executable which is our compiler.
+This compiler takes the Sail specification as input, and outputs a RISC-V specification in Lean, C and other languages.
+The source code for the compiler is maintained by in the <a rel="noopener noreferrer external" target="_blank" href="https://github.com/rems-project/sail">rems-project/sail</a> repository.</p>
 </li>
 <li>
-<p>Helper files. These are handwritten files that aid the compilation process. We describe them in more detail in the sections below.</p>
+<p>Helper files.
+These are handwritten files that aid the compilation process.
+We describe them in more detail in the sections below.</p>
 </li>
 <li>
-<p>Finally, there is our <a rel="noopener noreferrer external" target="_blank" href="https://github.com/jolt-qed/">code</a> which translates Jolt written in rust to Lean. Then proves theorems. Some of these theorems are proven against auto-generated Lean code.</p>
+<p>Finally, there is our <a rel="noopener noreferrer external" target="_blank" href="https://github.com/jolt-qed/">code</a> which translates Jolt written in rust to Lean.
+Then proves theorems.
+Some of these theorems are proven against auto-generated Lean code.</p>
 </li>
 </ul>
 <p>Below we describe each file in greater detail.</p>
@@ -523,7 +602,9 @@ So we do so with this command.</p>
 <p>Line 9 tells the compiler to generate Lean code.</p>
 </li>
 <li>
-<p>Line 7 sets the path to the SMT solver’s cache, we do not need to worry about this. It is the implementation detail of the compiler and how it uses z3. We do not care how the compiler works for now, just how to use it.</p>
+<p>Line 7 sets the path to the SMT solver’s cache, we do not need to worry about this.
+It is the implementation detail of the compiler and how it uses z3.
+We do not care how the compiler works for now, just how to use it.</p>
 </li>
 <li>
 <p>Line 4 is the path of the compiler executable.</p>
@@ -548,7 +629,8 @@ While copying it, the compiler replaces <code>THE_MODULE_NAME</code> with <code>
 <p>Line 5 enables three compiler checks on the specification.</p>
 <ul>
 <li>
-<p><code>--strict-var</code> makes the compiler report an error and stop translation if a mutable variable in the specification is introduced without <code>var</code>. In <a rel="noopener noreferrer external" target="_blank" href="https://github.com/riscv/sail-riscv/blob/266473f8b2872ac25f5cfaf5a4293d6421a40b5d/model/core/arithmetic.sail#L79-L90">this function</a>, <code>count</code> is mutable: the loop changes it with <code>count = new_count</code>.
+<p><code>--strict-var</code> makes the compiler report an error and stop translation if a mutable variable in the specification is introduced without <code>var</code>.
+In <a rel="noopener noreferrer external" target="_blank" href="https://github.com/riscv/sail-riscv/blob/266473f8b2872ac25f5cfaf5a4293d6421a40b5d/model/core/arithmetic.sail#L79-L90">this function</a>, <code>count</code> is mutable: the loop changes it with <code>count = new_count</code>.
 It is already declared with <code>var</code>, so it passes this check.
 If it was not declared with <code>var</code> the compilation would fail.</p>
 <pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="plain" data-name="sail-riscv/model/core/arithmetic.sail:79-90"><span class="giallo-l"><span>val count_ones : forall &#39;n, &#39;n &gt;= 0. (bits(&#39;n)) -&gt; range(0, &#39;n)</span></span>
@@ -738,8 +820,7 @@ Lean with the bug elaborates it like this, where each node is one elaboration of
 <span class="giallo-l"><span>        └── e2</span></span>
 <span class="giallo-l"><span>            └── s3</span></span></code></pre>
 <p>With 18 such statements in <code>print_rvfi_exec</code>, the last one is elaborated 2^17 times, about 131,000.</p>
-<p>Our solution to compose the <code>pure</code> inside a <code>discard</code> statement means that
-Lean does not treat <code>discard &lt;| pure (...)</code> as a <code>pure (...)</code> statement.
+<p>Our solution to compose the <code>pure</code> inside a <code>discard</code> statement means that Lean does not treat <code>discard &lt;| pure (...)</code> as a <code>pure (...)</code> statement.
 So the duplication is gone, and then this reduces the compile time.</p>
 <p>In the tree below, each <code>s</code> now stands for <code>discard &lt;| pure ()</code>.
 Each statement elaborates the rest of the block once, so the tree is a line.</p>
@@ -755,13 +836,282 @@ For example, <code>readReg r</code> reads register <code>r</code> and returns it
 It already does nothing and already returns <code>()</code>.
 So wrapping it in <code>discard</code> does not change what it does, it just stops continuations running twice, thereby stopping branching factor of 2 blowup.
 The wrapper only hides the <code>pure</code> from Lean’s check, so Lean does not take the slow path.</p>
+<h2 id="the-second-patch">The Second Patch</h2>
+<p>Part <a rel="noopener noreferrer external" target="_blank" href="https://github.com/LayerZero-Labs/jolt-qed/pull/71">Pr 71</a> involves patching the RISC-V Sail specification, and the handwritten Lean extras file.
+The specification is trusted, and thereby it is sacred.
+Any changes to the specification must be justified beyond any reasonable doubt.</p>
+<h3 id="the-extras-lean-file">The Extras Lean file</h3>
+<p>We first describe the changes to the handwritten Lean file that is copied verbatim.</p>
+<pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="diff"><span class="giallo-l"><span style="color: #B31D28;background-color: #FFEEF0;">-axiom plat_term_write {α} : α → SailM Unit</span></span>
+<span class="giallo-l"><span style="color: #B31D28;background-color: #FFEEF0;">-axiom plat_term_read : Unit → SailM String</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+-- The HTIF console: this platform has no console, so writes are discarded</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+-- and reads return the empty string.</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+def plat_term_write {α} (_ : α) : SailM Unit := pure ()</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+def plat_term_read (_ : Unit) : SailM String := pure &quot;&quot;</span></span></code></pre>
+<p>Jolt does not support an HTIF console, so the writes are written as no-ops, and reads read the  null string.</p>
+<blockquote>
+<p>We remark that had we kept the above functions axiomed out, it would not meaningfully effect any of our proofs.
+This change mostly reduces the number of axioms are system relies on,</p>
+</blockquote>
+<p>The next change is significant in that we can finally prove equivalence
+the conditional stores and reservation loads.
+Helper functions needed to execute the <code>LR.W, SC.W</code>were previously axiomed out and they had no sail specification.
+We will now define Sail specifications (and justify in great detail why the sail specification we write should be trusted).</p>
+<pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="diff"><span class="giallo-l"><span style="color: #B31D28;background-color: #FFEEF0;">--- Reservations</span></span>
+<span class="giallo-l"><span style="color: #B31D28;background-color: #FFEEF0;">-axiom load_reservation : Arch.pa → Nat → SailM Unit</span></span>
+<span class="giallo-l"><span style="color: #B31D28;background-color: #FFEEF0;">-axiom match_reservation : Arch.pa → Bool</span></span>
+<span class="giallo-l"><span style="color: #B31D28;background-color: #FFEEF0;">-axiom cancel_reservation : Unit → SailM Unit</span></span>
+<span class="giallo-l"><span style="color: #B31D28;background-color: #FFEEF0;">-axiom valid_reservation : Unit → Bool</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+-- Reservations are model registers (model/sys/sys_reservation.sail).</span></span></code></pre>
+<blockquote>
+<p>TODO: (Ari) Unclear why this is needed.</p>
+</blockquote>
+<pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="diff"><span class="giallo-l"><span style="color: #B31D28;background-color: #FFEEF0;">-axiom get_16_random_bits : Unit → SailM (BitVec 16)</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+-- An entropy source the platform does not specify: an opaque function, so</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+-- proofs cannot assume anything about its result.</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+opaque get_16_random_bits : Unit → SailM (BitVec 16)</span></span></code></pre>
+<p>Finally, Jolt does not support experimental extensions, so we directly mark it as false.</p>
+<pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="diff"><span class="giallo-l"><span style="color: #B31D28;background-color: #FFEEF0;">-axiom sys_enable_experimental_extensions : Unit → Bool + +-- This platform enables no experimental extensions.</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+def sys_enable_experimental_extensions (_ : Unit) : Bool := false</span></span></code></pre>
+<p>Those are the only changes our patch makes to the hand written extras file.
+Next we describe the Sail specification changes.</p>
+<h2 id="sail-specification-changes">Sail Specification Changes</h2>
+<aside class="callout theorem-block callout-remark">
+  <div class="callout-title">Danger</div>
+  <p>SAIL specification being changed. Tread carefully.</p>
+</aside>
+<h3 id="file-changed-model-sys-sys-reservation-sail">File Changed — <code>model/sys/sys_reservation.sail</code></h3>
+<p>Remember one of the motivations behind Sail change change is that we could not prove that the Jolts emulation of <code>LR.W</code> and <code>LR.D</code> was equivalent to the RISC-V counterpart.
+The reason this was not possible was that the transpiled Lean code function <code>execute LOADRES</code> eventually uses the <code>load_reservation</code> method, and as it was axiomed out there was no body to unfold (as shown above).
+So the following changes allow us to give a body to <code>load_reservation</code>.</p>
+<p>Define new registers which get added the register file.</p>
+<pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="diff"><span class="giallo-l"><span style="color: #B31D28;background-color: #FFEEF0;">-val load_reservation = impure {interpreter: &quot;Platform.load_reservation&quot;, cpp: &quot;load_reservation&quot;, c: &quot;load_reservation&quot;, lem: &quot;load_reservation&quot;} : forall &#39;n, 0 &lt; &#39;n &lt; max_mem_access . (/* addr */ physaddrbits, /* width */ int(&#39;n)) -&gt; unit</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+register reservation_valid : bool = false</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+register reservation_addr : physaddrbits = zeros()</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+register reservation_width : int = 0</span></span>
+<span class="giallo-l"></span></code></pre>
+<p>The above changes to sail specification leads to 3 new registers being added to the <code>Register</code> inductive type. <a rel="noopener noreferrer external" target="_blank" href="https://github.com/LayerZero-Labs/jolt-qed/blob/59280c9828b760d767b16b970dd6c7b3e0c60543/LeanRV64D/Defs.lean#L1201-L1203">Register constructors</a></p>
+<pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="lean" data-name="LeanRV64D/Defs.lean:1201-1203"><span class="giallo-l"><span>  | reservation_width</span></span>
+<span class="giallo-l"><span>  | reservation_addr</span></span>
+<span class="giallo-l"><span>  | reservation_valid</span></span></code></pre>
+<p>The register file also needs to define the type of each registers.
+Based on the sail definition, this gives us the following types. <a rel="noopener noreferrer external" target="_blank" href="https://github.com/LayerZero-Labs/jolt-qed/blob/59280c9828b760d767b16b970dd6c7b3e0c60543/LeanRV64D/Defs.lean#L1382-L1384">Register types</a></p>
+<pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="lean" data-name="LeanRV64D/Defs.lean:1382-1384"><span class="giallo-l"><span>  | .reservation_width =&gt; Int</span></span>
+<span class="giallo-l"><span>  | .reservation_addr =&gt; (BitVec (</span><span style="color: #D73A49;">if</span><span> ( </span><span style="color: #005CC5;">64</span><span> = </span><span style="color: #005CC5;">32</span><span>  : Bool) </span><span style="color: #D73A49;">then</span><span style="color: #005CC5;"> 34</span><span style="color: #D73A49;"> else</span><span style="color: #005CC5;"> 64</span><span>))</span></span>
+<span class="giallo-l"><span>  | .reservation_valid =&gt; Bool</span></span></code></pre>
+<p>Above we only defined types, but the Sail spec also gives default values, which also happens here. <a rel="noopener noreferrer external" target="_blank" href="https://github.com/LayerZero-Labs/jolt-qed/blob/59280c9828b760d767b16b970dd6c7b3e0c60543/LeanRV64D.lean#L231-L233">Initial values in <code>sail_model_init</code></a></p>
+<pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="lean" data-name="LeanRV64D.lean:231-233"><span class="giallo-l"><span>  writeReg reservation_valid </span><span style="color: #005CC5;">false</span></span>
+<span class="giallo-l"><span>  writeReg reservation_addr (zeros (n := </span><span style="color: #005CC5;">64</span><span>))</span></span>
+<span class="giallo-l"><span>  writeReg reservation_width </span><span style="color: #005CC5;">0</span></span></code></pre>
+<p>We now define a SAIL specification that gives <code>load_reservation</code> a body.</p>
+<pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="diff"><span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+val load_reservation : forall &#39;n, 0 &lt; &#39;n &lt; max_mem_access . (physaddrbits, int(&#39;n)) -&gt; unit</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+function load_reservation(addr, width) = {</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+  reservation_valid = true;</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+  reservation_addr = addr;</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+  reservation_width = width</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+}</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+</span></span></code></pre>
+<p>This gives us the following Lean code.
+We simply turn the valid register on, save the 8 byte aligned address we are reading from, and the width of the data we are reading.</p>
+<pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="lean" data-name="LeanRV64D/SysReservation.lean:187-191"><span class="giallo-l"><span style="color: #6A737D;">/-- Type quantifiers: width : Nat, 0 &lt; width ∧ width &lt; max_mem_access -/</span></span>
+<span class="giallo-l"><span style="color: #D73A49;">def</span><span style="color: #6F42C1;"> load_reservation</span><span> (addr : (BitVec (</span><span style="color: #D73A49;">if</span><span> ( </span><span style="color: #005CC5;">64</span><span> = </span><span style="color: #005CC5;">32</span><span>  : Bool) </span><span style="color: #D73A49;">then</span><span style="color: #005CC5;"> 34</span><span style="color: #D73A49;"> else</span><span style="color: #005CC5;"> 64</span><span>))) (width : Nat) : SailM Unit := </span><span style="color: #D73A49;">do</span></span>
+<span class="giallo-l"><span>  writeReg reservation_valid </span><span style="color: #005CC5;">true</span></span>
+<span class="giallo-l"><span>  writeReg reservation_addr addr</span></span>
+<span class="giallo-l"><span>  writeReg reservation_width width</span></span></code></pre><aside class="callout theorem-block callout-box thm-box">
+  <p><strong>Important</strong>: Now a critical thing to discuss here is what gave us the right to write trusted specification about the RISC-V CPU.
+Here we justify why the above definition of <code>load_reservation</code> can be trusted.</p>
+<p>On reservation size, the ISA says an implementation “can register an arbitrarily large reservation set on each LR, provided the reservation set includes all bytes of the addressed data word or doubleword.” <a rel="noopener noreferrer external" target="_blank" href="https://docs.riscv.org/reference/isa/v20260120/unpriv/a-st-ext.html#norm:lr_reservation_set_size">RISC-V manual, Zalrsc §12.1.2</a></p>
+<p>The ISA leaves it to the implementation to decide how to store the reservation.
+On a successful LR, our Sail model sets <code>reservation_valid</code> to <code>true</code> and stores the physical address <code>paddr</code> and the width <code>w</code> in bytes.
+Those two values identify the bytes the LR read, from <code>paddr</code> through <code>paddr + w - 1</code>.
+Then later as we will discuss, <code>SC</code> checks these conditions directly.
+The reservation must still be valid, the SC must start at <code>paddr</code>, and its width must be at most <code>w</code>. <a rel="noopener noreferrer external" target="_blank" href="https://github.com/LayerZero-Labs/jolt-qed/blob/59280c9828b760d767b16b970dd6c7b3e0c60543/sail-import/patches/sail-riscv-jolt-hart.patch#L210-L219">Sail reservation check</a> · <a rel="noopener noreferrer external" target="_blank" href="https://github.com/LayerZero-Labs/jolt-qed/blob/59280c9828b760d767b16b970dd6c7b3e0c60543/sail-import/rv64d_jolt.json#L151-L154">Configuration</a></p>
+</aside>
+<p>The next set of changes are written to make <code>SC</code> execution unfold properly.</p>
+<pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="diff"><span class="giallo-l"><span style="color: #B31D28;background-color: #FFEEF0;">-val match_reservation = pure {interpreter: &quot;Platform.match_reservation&quot;, cpp: &quot;match_reservation&quot;, c: &quot;match_reservation&quot;, lem: &quot;match_reservation&quot;} : physaddrbits -&gt; bool</span></span>
+<span class="giallo-l"><span style="color: #B31D28;background-color: #FFEEF0;">-val cancel_reservation = impure {interpreter: &quot;Platform.cancel_reservation&quot;, cpp: &quot;cancel_reservation&quot;, c: &quot;cancel_reservation&quot;, lem: &quot;cancel_reservation&quot;} : unit -&gt; unit</span></span>
+<span class="giallo-l"><span style="color: #B31D28;background-color: #FFEEF0;">-val valid_reservation = pure {interpreter: &quot;Platform.valid_reservation&quot;, cpp: &quot;valid_reservation&quot;, c: &quot;valid_reservation&quot;, lem: &quot;valid_reservation&quot;} : unit -&gt; bool</span></span></code></pre>
+<p><code>valid_reservation()</code> reads the contents of the newly created <code>reservation_valid</code> register.</p>
+<pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="diff"><span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+val valid_reservation : unit -&gt; bool</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+function valid_reservation() = reservation_valid</span></span></code></pre><pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="lean" data-name="LeanRV64D/SysReservation.lean:214-215"><span class="giallo-l"><span style="color: #D73A49;">def</span><span style="color: #6F42C1;"> valid_reservation</span><span> (_ : Unit) : SailM Bool := </span><span style="color: #D73A49;">do</span></span>
+<span class="giallo-l"><span>  readReg reservation_valid</span></span></code></pre><pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="diff"><span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+val cancel_reservation : unit -&gt; unit</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+function cancel_reservation() = {</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+  reservation_valid = false;</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+  reservation_addr = zeros();</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+  reservation_width = 0</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+}</span></span></code></pre>
+<p><code>cancel_reservation</code> is largely self explanatory.
+It simply undoes everything we did with <code>load_reservation</code>.</p>
+<pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="lean" data-name="LeanRV64D/SysReservation.lean:209-212"><span class="giallo-l"><span style="color: #D73A49;">def</span><span style="color: #6F42C1;"> cancel_reservation</span><span> (_ : Unit) : SailM Unit := </span><span style="color: #D73A49;">do</span></span>
+<span class="giallo-l"><span>  writeReg reservation_valid </span><span style="color: #005CC5;">false</span></span>
+<span class="giallo-l"><span>  writeReg reservation_addr (zeros (n := </span><span style="color: #005CC5;">64</span><span>))</span></span>
+<span class="giallo-l"><span>  writeReg reservation_width </span><span style="color: #005CC5;">0</span></span></code></pre>
+<p>For <code>SC.W</code> and <code>SC.D</code>, <code>execute STORECON</code> calls <code>vmem_write</code>, which calls <code>vmem_write_addr</code>.
+Eventually,<code>vmem_write_addr</code> calls <code>match_reservation</code> which we need to define.</p>
+<pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="diff"><span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+val match_reservation : forall &#39;n, 0 &lt; &#39;n &lt; max_mem_access . (physaddrbits, int(&#39;n)) -&gt; bool</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+function match_reservation(addr, width) = {</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+  let addr_match : bool =</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+    if plat_reservation_require_exact_addr_match</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+    then addr == reservation_addr</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+    else (addr &amp; reservation_set_mask()) == (reservation_addr &amp; reservation_set_mask());</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+  let width_match : bool =</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+    not(plat_reservation_require_width_within) | width &lt;= reservation_width;</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+  reservation_valid &amp; addr_match &amp; width_match</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+}</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+</span></span></code></pre><pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="lean" data-name="LeanRV64D/SysReservation.lean:196-207"><span class="giallo-l"><span style="color: #6A737D;">/-- Type quantifiers: width : Nat, 0 &lt; width ∧ width &lt; max_mem_access -/</span></span>
+<span class="giallo-l"><span style="color: #D73A49;">def</span><span style="color: #6F42C1;"> match_reservation</span><span> (addr : (BitVec (</span><span style="color: #D73A49;">if</span><span> ( </span><span style="color: #005CC5;">64</span><span> = </span><span style="color: #005CC5;">32</span><span>  : Bool) </span><span style="color: #D73A49;">then</span><span style="color: #005CC5;"> 34</span><span style="color: #D73A49;"> else</span><span style="color: #005CC5;"> 64</span><span>))) (width : Nat) : SailM Bool := </span><span style="color: #D73A49;">do</span></span>
+<span class="giallo-l"><span style="color: #D73A49;">  let</span><span> addr_match ← (( </span><span style="color: #D73A49;">do</span></span>
+<span class="giallo-l"><span style="color: #D73A49;">    if</span><span> (plat_reservation_require_exact_addr_match : Bool)</span></span>
+<span class="giallo-l"><span style="color: #D73A49;">    then</span><span> (pure (addr == (← readReg reservation_addr)))</span></span>
+<span class="giallo-l"><span style="color: #D73A49;">    else</span></span>
+<span class="giallo-l"><span>      (pure ((addr &amp;&amp;&amp; (reservation_set_mask ())) == ((← readReg reservation_addr) &amp;&amp;&amp; (reservation_set_mask</span></span>
+<span class="giallo-l"><span>              ())))) ) : SailM Bool )</span></span>
+<span class="giallo-l"><span style="color: #D73A49;">  let</span><span> width_match ← (( </span><span style="color: #D73A49;">do</span></span>
+<span class="giallo-l"><span>    (pure (not plat_reservation_require_width_within)) &lt;||&gt; (</span><span style="color: #D73A49;">do</span></span>
+<span class="giallo-l"><span>      (pure (width ≤b (← readReg reservation_width)))) ) : SailM Bool )</span></span>
+<span class="giallo-l"><span>  (pure ((← readReg reservation_valid) &amp;&amp; (addr_match &amp;&amp; width_match)))</span></span></code></pre>
+<p>This function looks complicated, but it only looks so due to syntax of the Lean programming language.
+In simple words, the arguments <code>addr</code> and <code>width</code> are the physical address and the width of the write.
+We set <code>play_reservation_require_exact_addr_match</code> to true (TODO: link), so <code>addr_match</code> is true if and only if <code>addr</code> equals the reserved address in the register.
+Likewise, the <code>width_match</code> just checks if the reserved load and conditional store having matching widths (loosely).</p>
+<p>The final line just checks if a reservation was made, the address matched and widths matched, and if all are true then <code>match_reservation</code> returns <code>true</code>.</p>
+<p>What does SC do with that Boolean?
+On a failed match, <code>vmem_write_addr</code> still checks write permissions.
+It returns a memory exception if that check fails.
+Otherwise it skips the memory write and reports failure.</p>
+<p>On a match, it calls <code>mem_write_ea</code> and then, if that succeeds, <code>mem_write_value</code> with the address, width, and data from <code>rs2</code>. <a rel="noopener noreferrer external" target="_blank" href="https://github.com/LayerZero-Labs/jolt-qed/blob/59280c9828b760d767b16b970dd6c7b3e0c60543/LeanRV64D/VmemUtils.lean#L324-L348">Generated memory-write path</a></p>
+<p>The generated <code>execute_STORECON</code> already all the code except <code>match_resercation</code> which was left open to the platform.</p>
+<h3 id="some-other-facts">Some Other Facts</h3>
+<p>Jolt enables exact address matching, so it never calls the new <code>reservation_set_mask</code> helper above.
+We only write this function specification down to future proof our translation.
+For now we can ignore this as its never unfolded.</p>
+<pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="diff"><span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+val reservation_set_mask : unit -&gt; physaddrbits</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+function reservation_set_mask() =</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+  ~(zero_extend(ones(plat_reservation_set_size_exp)))</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+</span></span></code></pre><pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="lean" data-name="LeanRV64D/SysReservation.lean:193-194"><span class="giallo-l"><span style="color: #D73A49;">def</span><span style="color: #6F42C1;"> reservation_set_mask</span><span> (_ : Unit) : (BitVec (</span><span style="color: #D73A49;">if</span><span> ( </span><span style="color: #005CC5;">64</span><span> = </span><span style="color: #005CC5;">32</span><span>  : Bool) </span><span style="color: #D73A49;">then</span><span style="color: #005CC5;"> 34</span><span style="color: #D73A49;"> else</span><span style="color: #005CC5;"> 64</span><span>)) :=</span></span>
+<span class="giallo-l"><span>  (Complement.complement (zero_extend (m := </span><span style="color: #005CC5;">64</span><span>) (ones (n := plat_reservation_set_size_exp))))</span></span></code></pre><aside class="callout theorem-block callout-remark">
+  <div class="callout-title">Why is this reservation check allowed?</div>
+  <p><strong>THIS IS SHIT</strong>
+We now justify the check against the ISA.
+An SC.W “succeeds only if the reservation is still valid and the reservation set contains the bytes being written.”
+The same rule applies to SC.D. <a rel="noopener noreferrer external" target="_blank" href="https://docs.riscv.org/reference/isa/v20260120/unpriv/a-st-ext.html#norm:sc-w_success">RISC-V manual, Zalrsc §12.1.2</a></p>
+<p>Suppose the LR read <code>w</code> bytes at <code>p</code>.
+With exact address and width checking enabled, a passing SC starts at <code>p</code> and writes at most <code>w</code> bytes.
+Every byte it writes therefore lies between <code>p</code> and <code>p + w - 1</code>, inclusive.
+Exact matching can reject a store that fits, such as <code>SC.W</code> at <code>p + 4</code> after <code>LR.D</code> at <code>p</code>.
+The ISA permits this failure because the forward-progress guarantee for constrained loops requires an LR and SC of the same address and size. <a rel="noopener noreferrer external" target="_blank" href="https://docs.riscv.org/reference/isa/v20260120/unpriv/a-st-ext.html#sec:lrscseq">Constrained LR/SC loops</a></p>
+<p>With masked addresses, the argument depends on the block size.
+In an aligned 8-byte reservation block, a naturally aligned <code>SC.W</code> starting in either half fits, as does an aligned <code>SC.D</code> starting at the base.
+If the reserved block were only 4 bytes, matching its base address alone could not justify an 8-byte store.</p>
+</aside>
+<p>The last two diff blocks remove comments about the old external reservation functions.</p>
+<pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="diff"><span class="giallo-l"><span> // Reservation handling for LR/SC.</span></span>
+<span class="giallo-l"><span> //</span></span>
+<span class="giallo-l"><span style="color: #B31D28;background-color: #FFEEF0;">-// The reservation state is maintained external to the model since the</span></span>
+<span class="giallo-l"><span style="color: #B31D28;background-color: #FFEEF0;">-// reservation behavior is platform-specific anyway and maintaining</span></span>
+<span class="giallo-l"><span style="color: #B31D28;background-color: #FFEEF0;">-// this state outside the model simplifies the concurrency analysis.</span></span>
+<span class="giallo-l"><span> //</span></span></code></pre><pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="diff"><span class="giallo-l"><span style="color: #B31D28;background-color: #FFEEF0;">-// These are externs are defined here in the system module since</span></span>
+<span class="giallo-l"><span style="color: #B31D28;background-color: #FFEEF0;">-// we currently perform reservation cancellation on privilege level</span></span>
+<span class="giallo-l"><span style="color: #B31D28;background-color: #FFEEF0;">-// transition.  Ideally, the platform should get more visibility into</span></span>
+<span class="giallo-l"><span style="color: #B31D28;background-color: #FFEEF0;">-// where cancellation can be performed.</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+</span></span></code></pre><h3 id="file-changed-model-core-platform-config-sail">File Changed — <code>model/core/platform_config.sail</code></h3>
+<pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="diff"><span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+let plat_reservation_require_exact_addr_match : bool = config platform.reservation.require_exact_reservation_addr</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+let plat_reservation_require_width_within : bool = config platform.reservation.require_width_within</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+let plat_reservation_invalidate_on_xret : bool = config platform.reservation.invalidate_on_xret</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+</span></span></code></pre>
+<p>Each <code>let</code> reads a Boolean from <code>platform.reservation</code> in the configuration file and gives it a name in Sail.
+The generated Lean model contains the following three fixed settings. <a rel="noopener noreferrer external" target="_blank" href="https://github.com/LayerZero-Labs/jolt-qed/blob/59280c9828b760d767b16b970dd6c7b3e0c60543/sail-import/rv64d_jolt.json#L151-L155">Configuration file</a> · <a rel="noopener noreferrer external" target="_blank" href="https://github.com/LayerZero-Labs/jolt-qed/blob/59280c9828b760d767b16b970dd6c7b3e0c60543/LeanRV64D/PlatformConfig.lean#L190-L194">Generated Lean constants</a></p>
+<table><thead><tr><th>Sail setting</th><th>Value here</th><th>Where it is used</th></tr></thead><tbody>
+<tr><td><code>plat_reservation_require_exact_addr_match</code></td><td><code>true</code></td><td><code>match_reservation</code> compares the SC and LR starting addresses, while setting it to <code>false</code> compares their aligned block addresses.</td></tr>
+<tr><td><code>plat_reservation_require_width_within</code></td><td><code>true</code></td><td><code>match_reservation</code> requires the SC’s byte width to be at most the LR’s byte width, while setting it to <code>false</code> skips the width check.</td></tr>
+<tr><td><code>plat_reservation_invalidate_on_xret</code></td><td><code>false</code></td><td><code>MRET</code> and <code>SRET</code> keep the reservation when returning from a trap, while setting it to <code>true</code> makes them call <code>cancel_reservation()</code> on that path.</td></tr>
+</tbody></table>
+<pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="diff"><span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+enum ExtContextPolicy = {</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+  ExtContext_Off,</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+  ExtContext_TwoState,</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+  ExtContext_FourState,</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+}</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+let plat_mstatus_legal_fs : ExtContextPolicy = config base.mstatus.fs_legal_states</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+</span></span></code></pre><h3 id="file-changed-model-sys-vmem-utils-sail">File Changed — <code>model/sys/vmem_utils.sail</code></h3>
+<pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="diff"><span class="giallo-l"><span>         // If res is true, the load should be aligned, and this loop should only execute once.</span></span>
+<span class="giallo-l"><span>         assert(res == is_store_conditional(access));</span></span>
+<span class="giallo-l"><span style="color: #B31D28;background-color: #FFEEF0;">-        if res &amp; not(match_reservation(bits_of(paddr))) then {</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+        if res &amp; not(match_reservation(bits_of(paddr), width)) then {</span></span>
+<span class="giallo-l"><span>           // Check PMA and PMP access controls before reporting the</span></span>
+<span class="giallo-l"><span>           // cancelled reservation.</span></span></code></pre><h3 id="file-changed-model-extensions-i-base-insts-sail">File Changed — <code>model/extensions/I/base_insts.sail</code></h3>
+<pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="diff"><span class="giallo-l"><span>   else if not(ext_check_xret_priv(Machine))</span></span>
+<span class="giallo-l"><span>   then Ext_XRET_Priv_Failure()</span></span>
+<span class="giallo-l"><span>   else {</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+    if plat_reservation_invalidate_on_xret then cancel_reservation();</span></span>
+<span class="giallo-l"><span>     set_next_pc(exception_handler(cur_privilege, CTL_MRET(), PC));</span></span>
+<span class="giallo-l"><span>     RETIRE_SUCCESS</span></span>
+<span class="giallo-l"><span>   }</span></span></code></pre><pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="diff"><span class="giallo-l"><span>   else if not(ext_check_xret_priv (Supervisor))</span></span>
+<span class="giallo-l"><span>   then Ext_XRET_Priv_Failure()</span></span>
+<span class="giallo-l"><span>   else {</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+    if plat_reservation_invalidate_on_xret then cancel_reservation();</span></span>
+<span class="giallo-l"><span>     set_next_pc(exception_handler(cur_privilege, CTL_SRET(), PC));</span></span>
+<span class="giallo-l"><span>     RETIRE_SUCCESS</span></span>
+<span class="giallo-l"><span>   }</span></span></code></pre><h3 id="file-changed-model-core-sys-regs-sail">File Changed — <code>model/core/sys_regs.sail</code></h3>
+<pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="diff"><span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+function legalize_extStatus(policy : ExtContextPolicy, status : ext_status) -&gt; ext_status = {</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+  match policy {</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+    ExtContext_Off       =&gt; extStatus_to_bits(Off),</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+    ExtContext_TwoState  =&gt; if extStatus_of_bits(status) == Off then status else extStatus_to_bits(Dirty),</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+    ExtContext_FourState =&gt; status,</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+  }</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+}</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+</span></span></code></pre><pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="diff"><span class="giallo-l"><span style="color: #6F42C1;font-weight: bold;">@@ -229,11 +246,9 @@</span><span> private function legalize_mstatus(o : Mstatus, v : bits(64)) -&gt; Mstatus = {</span></span>
+<span class="giallo-l"><span>     MPRV = if currentlyEnabled(Ext_U) then v[MPRV] else 0b0,</span></span>
+<span class="giallo-l"><span>     // We don&#39;t have any extension context yet.</span></span>
+<span class="giallo-l"><span>     XS = extStatus_to_bits(Off),</span></span>
+<span class="giallo-l"><span style="color: #B31D28;background-color: #FFEEF0;">-    // FS is WARL, and making FS writable can support the M-mode emulation of an FPU</span></span>
+<span class="giallo-l"><span style="color: #B31D28;background-color: #FFEEF0;">-    // to support code running in S/U-modes.  Spike does this, and for now, we match it,</span></span>
+<span class="giallo-l"><span style="color: #B31D28;background-color: #FFEEF0;">-    // but only if Zfinx isn&#39;t enabled.</span></span>
+<span class="giallo-l"><span style="color: #B31D28;background-color: #FFEEF0;">-    // FIXME: This should be made a platform parameter.</span></span>
+<span class="giallo-l"><span style="color: #B31D28;background-color: #FFEEF0;">-    FS = if hartSupports(Ext_Zfinx) then extStatus_to_bits(Off) else v[FS],</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+    FS = if hartSupports(Ext_Zfinx) then extStatus_to_bits(Off) else legalize_extStatus(plat_mstatus_legal_fs, v[FS]),</span></span>
+<span class="giallo-l"><span>     MPP = if have_nominal_privLevel(v[MPP]) then v[MPP] else privLevel_to_bits(lowest_supported_privLevel()),</span></span>
+<span class="giallo-l"><span>     SPP = if currentlyEnabled(Ext_S) then v[SPP] else 0b0,</span></span></code></pre><pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="diff"><span class="giallo-l"><span style="color: #6F42C1;font-weight: bold;">@@ -263,6 +278,9 @@</span><span> register mstatus : Mstatus = {</span></span>
+<span class="giallo-l"><span>     // if the corresponding mode is not supported.</span></span>
+<span class="giallo-l"><span>     SXL = if xlen != 32 &amp; hartSupports(Ext_S) then mxl else zeros(),</span></span>
+<span class="giallo-l"><span>     UXL = if xlen != 32 &amp; hartSupports(Ext_U) then mxl else zeros(),</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+    MPP = if hartSupports(Ext_U) then privLevel_to_bits(User) else privLevel_to_bits(Machine),</span></span>
+<span class="giallo-l"><span>   ]</span></span>
+<span class="giallo-l"><span> }</span></span></code></pre><h3 id="file-changed-model-postlude-validate-config-sail">File Changed — <code>model/postlude/validate_config.sail</code></h3>
+<pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="diff"><span class="giallo-l"><span style="color: #B31D28;background-color: #FFEEF0;">-      check_pma_regions(rest, pma.base, pma.size, check_ziccamoc, check_ziccamoa, check_ziccrse, check_ssccptr)</span></span>
+<span class="giallo-l"><span style="color: #22863A;background-color: #F0FFF4;">+      check_pma_regions(rest, pma.base, pma.size, check_ziccamoa, check_ziccamoc, check_ziccrse, check_ssccptr)</span></span></code></pre><h2 id="a-slight-issue">A Slight Issue</h2>
+<p>The translated Lean code has an automatically generated <a rel="noopener noreferrer external" target="_blank" href="https://github.com/LayerZero-Labs/jolt-qed/blob/b24f68fad92856163401b35a5575893b8cdaada1/LeanRV64D.lean#L281-L282"><code>main</code></a>  entry point that calls <code>sail_model_init ()</code>.
+This function writes the default values that Sail gives the model’s registers.
+In our proofs we never use this initial state.
+Our initial state comes from how Jolt is initialised.</p>
+<p>Still, <code>sail_model_init</code> is part of our trusted model, and it should be able to finish.
+Earlier we cut the list of Sail modules we translate from 68 to 29, keeping the instructions Jolt uses and their dependencies.
+That left about 22,000 fewer lines of Lean in the trusted model, and our builds got faster.
+One downside is that a call to <code>sail_model_init ()</code> now fails.</p>
+<p>Take the two modules <code>Zicboz</code> and <code>Zicbom_insts</code>.
+Removing them deleted the <code>Ext_Zicbom</code> and <code>Ext_Zicboz</code> cases of <code>currentlyEnabled</code>, shown in the diff below.</p>
+<pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="diff"><span class="giallo-l"><span style="color: #B31D28;background-color: #FFEEF0;">-  | .Ext_Zicbom =&gt; (pure (hartSupports Ext_Zicbom))</span></span>
+<span class="giallo-l"><span style="color: #B31D28;background-color: #FFEEF0;">-  | .Ext_Zicboz =&gt; (pure (hartSupports Ext_Zicboz))</span></span></code></pre>
+<p>To see where this matters, follow the write to <code>senvcfg</code> in <code>sail_model_init ()</code>.
+It calls <code>legalize_senvcfg</code>, which asks <code>currentlyEnabled Ext_Zicboz</code> what to put in the <code>CBZE</code> bit.
+Before the trim, it got <code>false</code>, set the bit to zero and continued to the <code>Ext_Zicbom</code> checks.
+After the trim, the very first <code>Ext_Zicboz</code> query reaches the catch-all branch below. <a rel="noopener noreferrer external" target="_blank" href="https://github.com/LayerZero-Labs/jolt-qed/blob/b24f68fad92856163401b35a5575893b8cdaada1/LeanRV64D.lean#L223">Write to <code>senvcfg</code></a> · <a rel="noopener noreferrer external" target="_blank" href="https://github.com/LayerZero-Labs/jolt-qed/blob/b24f68fad92856163401b35a5575893b8cdaada1/LeanRV64D/Types.lean#L832-L843">The two checks</a> · <a rel="noopener noreferrer external" target="_blank" href="https://github.com/LayerZero-Labs/jolt-qed/blob/b24f68fad92856163401b35a5575893b8cdaada1/LeanRV64D/Types.lean#L691-L694">Catch-all branch</a></p>
+<pre class="giallo" style="color: #24292E; background-color: #FFFFFF;" ><code data-lang="lean"><span class="giallo-l"><span>  | _ =&gt;</span></span>
+<span class="giallo-l"><span>    (</span><span style="color: #D73A49;">do</span></span>
+<span class="giallo-l"><span>      sail_assert </span><span style="color: #005CC5;">false</span><span style="color: #032F62;"> &quot;Pattern match failure at extensions/Zicsr/zicsr_insts.sail:12.0-12.69&quot;</span></span>
+<span class="giallo-l"><span>      throw Error.Exit)</span></span></code></pre>
+<p><code>sail_assert false</code> raises an error.
+As a result, <code>sail_model_init ()</code> stops before it writes <code>senvcfg</code>.</p>
 <section class="footnotes">
 <ol class="footnotes-list">
 <li id="fn-thanks">
 <p>Thanks Quang! <a href="https://randomwalks.xyz/blog/jolt-qed/translation/#fr-thanks-1">↩</a></p>
 </li>
 <li id="fn-rush">
-<p>I wish in a rush, and got Claude to get the thing to pass and then forgot about it. We left behind instructions on how to reproduce the work, but admittedly, I myself was not sure of what I was doing. <a href="https://randomwalks.xyz/blog/jolt-qed/translation/#fr-rush-1">↩</a></p>
+<p>I wish in a rush, and got Claude to get the thing to pass and then forgot about it.
+We left behind instructions on how to reproduce the work, but admittedly, I myself was not sure of what I was doing. <a href="https://randomwalks.xyz/blog/jolt-qed/translation/#fr-rush-1">↩</a></p>
 </li>
 <li id="fn-sail">
 <p>A domain specific language for writing ISAs. <a href="https://randomwalks.xyz/blog/jolt-qed/translation/#fr-sail-1">↩</a></p>
@@ -773,17 +1123,26 @@ The wrapper only hides the <code>pure</code> from Lean’s check, so Lean does n
 <p>For example, the interpreter uses <code>Platform.load_reservation</code>, while the C target uses <code>load_reservation</code>. <a href="https://randomwalks.xyz/blog/jolt-qed/translation/#fr-names-1">↩</a></p>
 </li>
 <li id="fn-rand">
-<p>We could not think of a better name. You are welcome to use any file path you want. <a href="https://randomwalks.xyz/blog/jolt-qed/translation/#fr-rand-1">↩</a></p>
+<p>We could not think of a better name.
+You are welcome to use any file path you want. <a href="https://randomwalks.xyz/blog/jolt-qed/translation/#fr-rand-1">↩</a></p>
 </li>
 <li id="fn-helpers-patch">
 <p>The patch adds <code>open THE_MODULE_NAME</code> so the helper can refer to types inside the generated model’s namespace; the compiler replaces this placeholder with <code>LeanRV64D</code> when copying the file.
 It also changes <code>extension.toCtorIdx</code> to <code>extension.ctorIdx</code>, the name available in Lean 4.35, in the helper’s <code>SizeOf extension</code> instance. <a href="https://randomwalks.xyz/blog/jolt-qed/translation/#fr-helpers-patch-1">↩</a></p>
 </li>
 <li id="fn-patch">
-<p>We apply the fix from <a rel="noopener noreferrer external" target="_blank" href="https://github.com/rems-project/sail/pull/1774">rems-project/sail#1774</a> for missing parentheses in the Lean translation of type-level arithmetic. Without it, the compiler translates <code>(if true then 8 else 4) * 8</code> as <code>if true then 8 else 4 * 8</code>, which Lean reads as <code>if true then 8 else (4 * 8)</code>. This makes <code>flen</code>, the floating-point register width, 8 bits instead of 64. The PR is still open as of 9 November 2026, so we apply the saved patch in <code>sail-import/patches/1774-type-arithmetic.patch</code> before building the compiler. <a href="https://randomwalks.xyz/blog/jolt-qed/translation/#fr-patch-1">↩</a></p>
+<p>We apply the fix from <a rel="noopener noreferrer external" target="_blank" href="https://github.com/rems-project/sail/pull/1774">rems-project/sail#1774</a> for missing parentheses in the Lean translation of type-level arithmetic.
+Without it, the compiler translates <code>(if true then 8 else 4) * 8</code> as <code>if true then 8 else 4 * 8</code>, which Lean reads as <code>if true then 8 else (4 * 8)</code>.
+This makes <code>flen</code>, the floating-point register width, 8 bits instead of 64.
+The PR is still open as of 9 November 2026, so we apply the saved patch in <code>sail-import/patches/1774-type-arithmetic.patch</code> before building the compiler. <a href="https://randomwalks.xyz/blog/jolt-qed/translation/#fr-patch-1">↩</a></p>
 </li>
 <li id="fn-why">
-<p>Why do we only build a filter? Two reasons. One, Jolt does not use all of RISC-V, so we can ignore the vector instructions. Secondly, the version of Lean we are using limits the number of constructors an inductive type can have. If we translated every module, then the compiled lean code has inductive types with too many constructors. To alleviate ourselves from having to change the compiler, we just build the modules we need. <a href="https://randomwalks.xyz/blog/jolt-qed/translation/#fr-why-1">↩</a></p>
+<p>Why do we only build a filter?
+Two reasons.
+One, Jolt does not use all of RISC-V, so we can ignore the vector instructions.
+Secondly, the version of Lean we are using limits the number of constructors an inductive type can have.
+If we translated every module, then the compiled lean code has inductive types with too many constructors.
+To alleviate ourselves from having to change the compiler, we just build the modules we need. <a href="https://randomwalks.xyz/blog/jolt-qed/translation/#fr-why-1">↩</a></p>
 </li>
 </ol>
 </section>
