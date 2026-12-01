@@ -1,0 +1,1104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Propositional Logic — Random Walks</title>
+  <meta name="description" content="">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff">
+  <script src="https://randomwalks.xyz/theme.js?h=022c5e6dda6564ebbb98"></script>
+  <link rel="stylesheet" href="https://randomwalks.xyz/style.css?h=fa79df2f9887c14f62bf">
+  <link rel="alternate" type="application/atom+xml" title="Random Walks" href="https://randomwalks.xyz/atom.xml">
+  
+  
+  
+  
+  
+  
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        tags: 'ams',
+        macros: {
+          Field: '{\\mathbb{F}}',
+          field: '{\\mathbb{F}}',
+          Mont: ['{\\widetilde{#1}}', 1],
+          Lagrange: ['{\\mathcal{L}_{#1}\\left(#2\\right)}', 2],
+          TauConstraints: '{\\tau_y}',
+          TauTime: '{\\tau_{\\text{cycle}}}',
+          TauGroup: '{\\tau_b}',
+          MLE: ['{\\widetilde{#1}}', 1],
+          tf: ['{\\widetilde{#1}}', 1],
+          eq: ['{\\widetilde{\\mathsf{eq}}\\left(#1, #2\\right)}', 2],
+          Def: '{:=}',
+          ChallengeSet: '{\\mathsf{C}}',
+          Complement: ['{\\neg{#1}}', 1],
+          Size: ['{\\left|#1\\right|}', 1],
+          Length: ['{L\\left(#1\\right)}', 1],
+          Lenght: ['{L\\left(#1\\right)}', 1],
+          Exp: ['{2^{#1}}', 1],
+          BigOmega: ['{\\Omega\\left(#1\\right)}', 1],
+          BigO: ['{O\\ \\left(#1\\right)}', 1],
+          boundary: ['{\\partial\\!\\left(#1\\right)}', 1],
+          OntoPHP: ['{\\operatorname{OFPHP}(#3^{#1}_{#2})}', 3],
+          PHP: ['{\\operatorname{PHP}(#3^{#1}_{#2})}', 3],
+          PHPBasic: ['\\PHP{n}{n-1}{K}'],
+          FPHP: ['{\\operatorname{FPHP}(#3^{#1}_{#2})}', 3], 
+          poly: '{\\operatorname{poly}}',
+          criticalAlpha: ['{\\alpha_{#1}}', 1],
+          CPlus: '{\\textcolor{blue}{C^{+}}}',
+          CStar: ['C'],
+          Axioms: '{\\mathcal{A}}',
+          GraphNbrs: ['{N_G(#1)}', 1],
+          ClauseNbrs: ['{N_C(#1)}', 1],
+          PseudoWidth: ['{\\mathcal{P}_{\\vec{d},#2}\\left(#1\\right)}', 2],
+          SuperHeavy: ['{\\mathcal{P}_{#2}\\left(#1\\right)}', 2],
+          SmallO: ['{o\\!(#1)}', 1],
+          Closure: ['{\\operatorname{Cl}(#1)}', 1],
+          ClosureParam: ['{\\operatorname{Cl}(#1)}', 1],
+          Dim: ['{\\dim(#1)}', 1],
+          Span: ['{\\operatorname{span}\\left\\{#1\\right\\}}', 1],
+          domain: ['{\\operatorname{dom}(#1)}', 1],
+          False: '{\\bot}',
+          opening: ['{r^{(#1)}_{\\text{#2}}}', 2],
+          NP: '{\\mathsf{NP}}',
+          Naturals: '{\\mathbb{N}}',
+          bit: '{\\{0,1\\}}',
+          samples: '{\\xleftarrow{\\$}}'
+        }
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+    };
+  </script>
+  
+  <script defer src="https://randomwalks.xyz/vendor/mathjax-3.2.2/es5/tex-chtml.js"></script>
+  
+  
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <a class="wordmark" href="https://randomwalks.xyz" aria-label="Random Walks — home">
+      <span>Random Walks</span>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="https://randomwalks.xyz/publications/">Publications</a>
+      <a href="https://randomwalks.xyz/blog/">Notes</a>
+      <a href="https://randomwalks.xyz/travel/">Miscellaneous</a>
+      <a href="https://randomwalks.xyz/cv/">CV</a>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" hidden>
+        <svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 13A9 9 0 0 1 11 3.2 9 9 0 1 0 20.8 13Z"/></svg>
+        <svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <!-- <a href="https://randomwalks.xyz/tags">Tags</a> -->
+      <!-- <a href="https://randomwalks.xyz/atom.xml">Feed</a> -->
+    </nav>
+  </header>
+
+  <div class="command-palette" id="command-palette" data-index-url="https://randomwalks.xyz/search_index.en.json" hidden>
+    <button class="command-backdrop" type="button" aria-label="Close search" data-command-close></button>
+    <section class="command-dialog" role="dialog" aria-modal="true" aria-labelledby="command-title">
+      <h2 class="visually-hidden" id="command-title">Search page titles</h2>
+      <div class="command-query">
+        <span aria-hidden="true">›</span>
+        <input id="command-input" type="search" placeholder="Search titles…" autocomplete="off" autocapitalize="none" spellcheck="false" aria-controls="command-results" aria-autocomplete="list">
+        <kbd>Esc</kbd>
+      </div>
+      <ol class="command-results" id="command-results" role="listbox"></ol>
+      <p class="command-status" role="status" aria-live="polite"></p>
+      <footer class="command-help"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span></footer>
+    </section>
+  </div>
+
+  
+
+  <main id="main-content">
+    
+
+
+
+
+
+
+
+
+<article class="note footnotes-right note--side-toc">
+  <header class="note-header">
+    <h1>Propositional Logic</h1>
+    <div class="note-meta">
+      <span class="note-authors">By Ari</span>
+      
+        
+        
+        
+        <span class="note-dates">
+          
+            <span class="note-date"><span class="note-date__label">Published</span> <time datetime="2026-11-29">29 November 2026</time></span>
+            <span class="note-date"><span class="note-date__label">Last updated</span> <time datetime="2026-12-01">01 December 2026</time></span>
+          
+        </span>
+      
+      
+      <ul class="tag-list" aria-label="Tags">
+        <li><a href="https://randomwalks.xyz/tags/formal-methods/">#formal-methods</a></li><li><a href="https://randomwalks.xyz/tags/logic/">#logic</a></li>
+      </ul>
+      
+    </div>
+    
+  </header>
+
+  <div class="note-layout note-layout--side">
+    
+    <nav class="contents contents-side" aria-label="Table of contents">
+      <h2>Contents</h2>
+      
+<ol>
+  
+  <li class="toc-level-2">
+    <a href="#introduction">Introduction</a>
+    
+  </li>
+  
+  <li class="toc-level-2">
+    <a href="#syntax">Syntax</a>
+    
+      
+<ol>
+  
+  <li class="toc-level-3">
+    <a href="#example">Example</a>
+    
+  </li>
+  
+</ol>
+
+    
+  </li>
+  
+  <li class="toc-level-2">
+    <a href="#semantics">Semantics</a>
+    
+      
+<ol>
+  
+  <li class="toc-level-3">
+    <a href="#not">Not</a>
+    
+  </li>
+  
+  <li class="toc-level-3">
+    <a href="#and">And</a>
+    
+  </li>
+  
+  <li class="toc-level-3">
+    <a href="#or">Or</a>
+    
+  </li>
+  
+  <li class="toc-level-3">
+    <a href="#implies">Implies</a>
+    
+  </li>
+  
+  <li class="toc-level-3">
+    <a href="#iff">Iff</a>
+    
+  </li>
+  
+</ol>
+
+    
+  </li>
+  
+  <li class="toc-level-2">
+    <a href="#some-common-definitions">Some Common Definitions</a>
+    
+  </li>
+  
+  <li class="toc-level-2">
+    <a href="#formal-proofs-and-deduction-rules">Formal Proofs And Deduction Rules</a>
+    
+      
+<ol>
+  
+  <li class="toc-level-3">
+    <a href="#deduction-rules-of-propositional-logic">Deduction Rules Of Propositional Logic</a>
+    
+      
+<ol>
+  
+  <li class="toc-level-4">
+    <a href="#elementary-rules">Elementary Rules</a>
+    
+  </li>
+  
+  <li class="toc-level-4">
+    <a href="#conjunction-rules">Conjunction Rules</a>
+    
+  </li>
+  
+  <li class="toc-level-4">
+    <a href="#disjunction-rules">Disjunction Rules</a>
+    
+  </li>
+  
+  <li class="toc-level-4">
+    <a href="#negation-and-contradiction-rules">Negation And Contradiction Rules</a>
+    
+  </li>
+  
+  <li class="toc-level-4">
+    <a href="#conditional-rules">Conditional Rules</a>
+    
+  </li>
+  
+  <li class="toc-level-4">
+    <a href="#bi-conditional-rules">Bi-conditional Rules</a>
+    
+  </li>
+  
+</ol>
+
+    
+  </li>
+  
+  <li class="toc-level-3">
+    <a href="#example-proof">Example Proof</a>
+    
+  </li>
+  
+</ol>
+
+    
+  </li>
+  
+  <li class="toc-level-2">
+    <a href="#soundness-and-completeness">Soundness and Completeness</a>
+    
+  </li>
+  
+</ol>
+
+    </nav>
+    
+
+    <div class="prose">
+      <p>$\renewcommand{\implies}{\rightarrow}$
+$\renewcommand{\iff}{\leftrightarrow}$</p>
+<aside class="callout theorem-block callout-box thm-box">
+  <p>TODO: Add a lot more examples to this writeup. That makes it clear to someone who has not been writing this for 2 days. A lot of things that make sense to me only make sense to me because I have been staring at it for a while.</p>
+</aside>
+<h2 id="introduction">Introduction</h2>
+<p>Logic is the study of reasoning.
+Loosely, it is a language and set of rules that allows us to reason about what is true and what is not.
+For example, suppose we are told that</p>
+<blockquote>
+<p>All men are greedy, and<br />
+Sam is a man.</p>
+</blockquote>
+<p>From these sentences<sup class="footnote-reference" id="fr-premises-1"><a href="https://randomwalks.xyz/blog/formal-methods/propositional-logic/#fn-premises">[1]</a></sup>, using intuition and an implicit framework inside our heads, we conclude that</p>
+<blockquote>
+<p>Therefore, Sam is greedy.</p>
+</blockquote>
+<p>Most would agree that this is a reasonable conclusion, despite nothing about what we have written so far being mathematically precise.</p>
+<p>The game of logic is to formalise the ability to draw such conclusions using mathematically precise rules.
+Now we wrote down the above sentences in English, a natural language.
+It turns out that natural languages are not so great for doing formal mathematics.
+So we need a new language, which we will call <strong>propositional logic</strong>, in which we can rewrite the above sentences.
+This gives us the idea of syntax.
+A compiler rejects malformed programs.
+Propositional logic is also a language, so it has its own syntax.
+Syntax is usually given by a set<sup class="footnote-reference" id="fr-set-1"><a href="https://randomwalks.xyz/blog/formal-methods/propositional-logic/#fn-set">[2]</a></sup> of legal symbols known as the alphabet.</p>
+<h2 id="syntax">Syntax</h2>
+<p>Syntax tells us which sentences are legal and which are not.
+In programming language lingo, we often refer to legal as well formed.
+Natural languages also have syntax<sup class="footnote-reference" id="fr-not-explicit-1"><a href="https://randomwalks.xyz/blog/formal-methods/propositional-logic/#fn-not-explicit">[3]</a></sup>.
+People well versed in the English language will tell you that “<em>The dog at the</em>” is not a well formed sentence, but the sentence “<em>The dog ate the cat</em>” is in fact well formed.
+Programming languages also have syntax.
+Syntax is defined by a set of symbols called the alphabet $\Sigma$, and a set of rules that tell us how to stick symbols together to make valid strings, called the grammar.</p>
+<p>The alphabet is given by an infinite list of atomic propositions $P:=\{p_i\}_{i \in \Naturals}$, logical connectives $L:=\{\lor, \land, \neg, \implies, \iff\}$, and punctuation $\{(, )\}$.</p>
+<p>Propositions are statements that are either true or false.
+Atomic propositions are meant to represent the English sentences above.
+The sentence “<em>All men are greedy</em>” can be one of the $p_i$’s in $P$.
+They are referred to as atomic, as we cannot further decompose the sentence into smaller propositions via the connectives (we will see what we mean by this shortly).
+Note that $p_i$ does not tell us whether the sentence is true or not.
+Truth values are a function of semantics, which we have not yet defined.</p>
+<p>The connectives are operators that work on formulae. Their meaning will be divulged in the section on semantics, but for now you might read them as just some symbols we allow.</p>
+<ul>
+<li>The <strong>unary</strong> connective symbol $\neg$</li>
+<li>The <strong>binary</strong> connective symbols $\land, \lor, \implies$ and $\iff$</li>
+</ul>
+<p>Punctuation is given by the parentheses symbols $($ and $)$.</p>
+<p>Thus, the alphabet of propositional logic is given by
+$$
+\Sigma := P \cup L \cup \{(,)\}
+$$</p>
+<p><strong>Notation</strong>: We refer to $\Sigma^* := \cup_{n\ge 1}\Sigma^n$ where $\Sigma^n$ refers to the set of strings over the alphabet of length $n$.</p>
+<p>The grammar tells us how to stitch together symbols in the alphabet.
+We will write the grammar in two ways, which are equivalent.
+The first way is the definition we find in complexity theory textbooks, and the second is the one we see in programming languages.
+We start with a complexity theoretic definition of syntax $L \subseteq \Sigma^*$.</p>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Language Of Propositional Logic</span></div>
+  <p>The language of propositional logic is the set $L \subseteq \Sigma^*$ comprised of strings that can be obtained by a finite number of applications of the following rules.</p>
+<ol>
+<li>Every atomic proposition $p_i$ is in the language $L$.</li>
+<li>For every sentence $F \in L$, the string $\neg F$ is also in $L$.</li>
+<li>For every $F, G \in L$, the strings $(F \land G), (F \lor G), (F \implies G), (F \iff G)$ are in the language.</li>
+</ol>
+</aside>
+<p>The above definition is simply giving an inductive definition.
+We start with the atomic propositions.
+Then we can apply any of the logical connectives to the propositions to get new sentences.
+Then we can apply logical connectives to the new sentences, and the process goes on.
+This exact same idea is often described in programming languages using recursive notation.</p>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Grammar Of Propositional Logic</span></div>
+  <p>$$
+F ::= p_i \mid \neg F \mid (F \land F) \mid (F \lor F) \mid (F \implies F) \mid (F \iff F)
+$$
+where $p_i \in P$.</p>
+</aside>
+<p>$|$ is read as or.
+So a formula $F$ is either an atomic proposition, or another valid formula with the logical connectives applied to it.
+Both definitions say the <strong>exact</strong> same things.</p>
+<p><strong>Remark</strong>: In these notes we will often use the words <strong>sentences</strong> and <strong>formulae</strong> interchangeably.
+They always refer to a string that is well formed according to the alphabet and grammar.</p>
+<h3 id="example">Example</h3>
+<p>Here are some examples of well formed sentences.</p>
+<ul>
+<li>$p, p_1 \lor p_2$</li>
+<li>$\neg p_1$</li>
+</ul>
+<p>Some examples of malformed sentences are</p>
+<ul>
+<li>$p_1 \land$,</li>
+<li>$(p_1$</li>
+</ul>
+<h2 id="semantics">Semantics</h2>
+<p>Now we know how to write well formed sentences in propositional logic.
+So someone gives us a well formed sentence $F := ((p_1 \land p_2) \implies p_3) \iff p_4$.
+This is a well formed sentence, but this on its own has very little value.
+This is where semantics come in.
+Semantics give formulae or sentences meaning.
+Meaning in the world of propositional logic is the knowledge of whether a formula is true or false.
+Note we will often refer to true and false with $\top$ and $\bot$, respectively.</p>
+<p>So how does one evaluate whether a formula $F$ is true or false?
+Notice that every formula is made up of atomic propositions.
+This is best understood by expressing the well formed formula $F$ with a parse tree as shown below.
+<img src="https://randomwalks.xyz/blog/formal-methods/propositional-logic/./parse-tree.svg" alt="Parse tree of F" /></p>
+<p>All well formed formulae have unique parse trees.
+This is a theorem one can look up, but we skip the proof in the interest of time.
+The leaves of the tree are always atomic propositions.
+So the first step in assigning meaning to formulae is to assign meaning to the leaves.
+This step is often referred to as truth assignment, and is denoted with a function
+$$v : P \rightarrow \{\top, \bot\}$$
+That is to say, give each of the leaves an assignment of either $\top$ or $\bot$, according to some truth assignment function $v$.
+$v$ is up to the user.
+Going back to our original example, whether the statement “<em>All men are greedy</em>” is true or not is decided by $v$.
+One function $v$ might set it to be true, while another $v’$ might set it to false.</p>
+<p>Now the aim is to propagate meaning upwards.
+To do this, we will have to define how each logical connective assigns meaning.
+Before we do, we remark that the phrases <strong>assignment, interpretation, meaning</strong> all refer to the same act of assigning meaning and are used interchangeably in many books.
+Now, the way we define the semantics of logical connectives is via a truth table.
+A truth table merely lists what the output should be for every kind of input.</p>
+<h3 id="not">Not</h3>
+<p>$$
+\begin{array}{c|c}
+F &amp; \neg F \\
+\hline
+\top &amp; \bot \\
+\bot &amp; \top
+\end{array}
+$$</p>
+<h3 id="and">And</h3>
+<p>$$
+\begin{array}{cc|c}
+F &amp; G &amp; F \land G \\
+\hline
+\top &amp; \top &amp; \top \\
+\top &amp; \bot &amp; \bot \\
+\bot &amp; \top &amp; \bot \\
+\bot &amp; \bot &amp; \bot
+\end{array}
+$$</p>
+<h3 id="or">Or</h3>
+<p>$$
+\begin{array}{cc|c}
+F &amp; G &amp; F \lor G \\
+\hline
+\top &amp; \top &amp; \top \\
+\top &amp; \bot &amp; \top \\
+\bot &amp; \top &amp; \top \\
+\bot &amp; \bot &amp; \bot
+\end{array}
+$$</p>
+<h3 id="implies">Implies</h3>
+<p>$$
+\begin{array}{cc|c}
+F &amp; G &amp; F \implies G \\
+\hline
+\top &amp; \top &amp; \top \\
+\top &amp; \bot &amp; \bot \\
+\bot &amp; \top &amp; \top \\
+\bot &amp; \bot &amp; \top
+\end{array}
+$$</p>
+<h3 id="iff">Iff</h3>
+<p>$$
+\begin{array}{cc|c}
+F &amp; G &amp; F \iff G \\
+\hline
+\top &amp; \top &amp; \top \\
+\top &amp; \bot &amp; \bot \\
+\bot &amp; \top &amp; \bot \\
+\bot &amp; \bot &amp; \top
+\end{array}
+$$</p>
+<p>Given any assignment of the leaves, we can just propagate the meaning using the truth tables above.
+These truth tables give us the complete semantics of propositional logic.</p>
+<h2 id="some-common-definitions">Some Common Definitions</h2>
+<p>Having defined syntax and semantics of our language, we will give some common definitions, which will make life easier as we go into more complex forms of logic.
+When we write a formula $F(p_1, \ldots, p_m)$, we mean $F$ is a well formed formula with atomic propositions $p_1, \ldots, p_m$ as leaves of the parse tree.</p>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Satisfiability</span></div>
+  <p>A formula is satisfiable if it has <strong>at least one</strong> satisfying assignment.
+Or in other words, if there is at least one row of its truth table that evaluates to $\top$.</p>
+</aside>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Tautology or Validity</span></div>
+  <p>A tautology is a formula where every truth assignment to its propositional variables is a satisfying assignment.</p>
+</aside>
+<p>Many books also refer to tautologies as <strong>valid</strong> formulae.</p>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Contradiction</span></div>
+  <p>A contradiction is a formula that is not satisfiable.
+That is, every truth assignment evaluates to $\bot$.</p>
+</aside>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Entailment Or Consequence</span></div>
+  <p>Let $\Gamma$ be a set of well formed sentences.
+$F$ is a logical consequence of $\Gamma$ when <strong>every</strong> truth assignment that satisfies <strong>every</strong> formula in $\Gamma$ also satisfies $F$.</p>
+</aside>
+<p>Logical consequence is denoted with $\Gamma \models F$, and in many books is referred to as entailment.
+The phrase $\Gamma$ entails $F$ means the same thing as $F$ is a logical consequence of $\Gamma$.</p>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Logical Equivalence</span></div>
+  <p>Two well formed formulae $F$ and $G$ are equivalent, written $F \equiv G$, if for all truth assignments, $F$ and $G$ evaluate to the same value.</p>
+</aside>
+<p>For example, $p_1 \implies p_2$ is equivalent to $\neg p_1 \lor p_2$.</p>
+<h2 id="formal-proofs-and-deduction-rules">Formal Proofs And Deduction Rules</h2>
+<p>At this point we have a way to check if a formula over $n$ atomic propositions is true or not.
+Try all $2^n$ truth assignments; if the formula evaluates to true all the time, it is valid, else not.
+This is disappointing in two ways.</p>
+<ol>
+<li>We have to try all $2^n$ truth assignments, and this is expensive (at least computationally).</li>
+<li>When something is true, we do not have a good way of saying why it is true. Logic is about understanding and reasoning. So this is very unsatisfactory.</li>
+</ol>
+<p>As a remedy, we come up with the idea of a formal proof system.
+In a formal proof system, we do not refer to any truth tables.
+Instead, we define a number of <strong>deduction rules</strong>.
+And we say that a set $\Gamma$ implies the conclusion $F$, written symbolically as $\Gamma \vdash F$.</p>
+<aside class="callout theorem-block callout-remark">
+  <div class="callout-title">Entailment vs Implication</div>
+  <p>Note that this is <strong>not</strong> the same as entailment, $\Gamma \models F$.
+Implication is a function of the deduction rules.
+Entailment is a function of the truth tables.
+It may be that implication and entailment for a certain deduction rule set are the same.
+That is related to the <em>soundness</em> and <em>completeness</em> of the proof system.
+We will get to the details in a subsequent section.</p>
+</aside>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Theorem</span></div>
+  <p>In the special case where we can imply $F$ from an empty set of premises, we write $\vdash F$.
+$F$ is then called a theorem.</p>
+</aside>
+<p>Note that this means the definition of theorem itself carries the rules of the proof system with it.
+So a formula may be a theorem in one proof system, but not in another.
+We will discuss when this can happen when we discuss soundness and completeness.
+Now we describe the rules of our proof system.</p>
+<h3 id="deduction-rules-of-propositional-logic">Deduction Rules Of Propositional Logic</h3>
+<p>Remember that when defining semantics, we described truth tables for every logical connective.
+We will now write down rules for every connective, along with some additional elementary rules.
+For now, we will not focus on how we came up with these rules, just that these are rules someone came up with.</p>
+<p>Mentally you can think of a proof as something you write down on paper on different lines.
+Each line has 3 things:</p>
+<ol>
+<li>A line number.</li>
+<li>A well formed formula.</li>
+<li>A justification.</li>
+</ol>
+<p>The justification will refer to the rules, that is, I used so-and-so rule to get this formula on this line.
+We will do a complete example later to nail this point home.</p>
+<h4 id="elementary-rules">Elementary Rules</h4>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Premise</span></div>
+  <p>For any premise $F \in \Gamma$, we can write down the following line.</p>
+<p>$n. \quad F\qquad \mathsf{PR}$</p>
+</aside>
+<p>Here $n \in \Naturals$ is the line number, $F$ is any formula in $\Gamma$, and $\mathsf{PR}$ is the justification, which here means premise.
+So put simply, if $F$ appears in the set of premises we can use it on any line.</p>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Repeats or Reiteration</span></div>
+  <p>For any formula $F$ that appears on line $m \in \Naturals$ of the proof, we can reiterate it on line $n &gt; m$.</p>
+<p>$$
+\begin{array}{rll}
+m. &amp; F &amp; \\
+&amp; \vdots &amp; \\
+n. &amp; F &amp; \mathsf{R}\ m
+\end{array}
+$$</p>
+</aside>
+<h4 id="conjunction-rules">Conjunction Rules</h4>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Conjunction Introduction</span></div>
+  <p>If $F$ appears on line $k$ and $G$ appears on line $l$ of the proof, we can write down $(F \land G)$ on line $n &gt; \max\{k, l\}$.</p>
+<p>$$
+\begin{array}{rll}
+k. &amp; F &amp; \\
+&amp; \vdots &amp; \\
+l. &amp; G &amp; \\
+&amp; \vdots &amp; \\
+n. &amp; (F \land G) &amp; \land\mathsf{I}\ k, l
+\end{array}
+$$</p>
+</aside>
+<p>The rule $\land I$ can be read as <em>conjunction introduction</em>.</p>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Conjunction Elimination</span></div>
+  <p>If $(F \land G)$ appears on line $m$ of the proof, we can write down $F$ on line $n$, or $G$ on line $n &gt; m$.</p>
+<p>$$
+\begin{array}{rll}
+m. &amp; (F \land G) &amp; \\
+&amp; \vdots &amp; \\
+n. &amp; F &amp; \land\mathsf{E}\ m
+\end{array}
+\qquad\text{OR}\qquad
+\begin{array}{rll}
+m. &amp; (F \land G) &amp; \\
+&amp; \vdots &amp; \\
+n. &amp; G &amp; \land\mathsf{E}\ m
+\end{array}
+$$</p>
+</aside>
+<p>We can write either $F$ or $G$ or both on different lines.
+The rule $\land E$ can be read as <em>conjunction elimination</em>.</p>
+<h4 id="disjunction-rules">Disjunction Rules</h4>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Disjunction Introduction</span></div>
+  <p>If $F$ appears on line $m$ of the proof, then for any formula $G$ we can write down $(F \lor G)$ on line $n &gt; m$, or $(G \lor F)$ on line $n &gt; m$.</p>
+<p>$$
+\begin{array}{rll}
+m. &amp; F &amp; \\
+&amp; \vdots &amp; \\
+n. &amp; (F \lor G) &amp; \lor\mathsf{I}\ m
+\end{array}
+\qquad\qquad
+\begin{array}{rll}
+m. &amp; F &amp; \\
+&amp; \vdots &amp; \\
+n. &amp; (G \lor F) &amp; \lor\mathsf{I}\ m
+\end{array}
+$$</p>
+</aside>
+<p>The rule $\lor I$ is read as <em>disjunction introduction</em>.</p>
+<p>Disjunction elimination is a little bit more involved.
+To fully describe it we need to understand what a subproof is.</p>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Subproof</span></div>
+  <p>A subproof is a block of consecutive lines inside a proof such that</p>
+<ol>
+<li>The first line is the <strong>assumption</strong> of the subproof. It can be any formula, and its justification is $\mathsf{AS}$.</li>
+<li>The last line is the <strong>conclusion</strong> of the subproof.</li>
+<li>Lines after the subproof can refer to the subproof as a whole, but not to any of the individual lines inside it.</li>
+</ol>
+<p>$$
+\begin{array}{|rll}
+j. &amp; F &amp; \mathsf{AS} \\
+&amp; \vdots &amp; \\
+k. &amp; G &amp;
+\end{array}
+$$</p>
+</aside>
+<p>So the idea is that if someone wanted to use a subproof, they have to use it as one entity as a whole.
+One may write down the subproof like a normal proof, and inside it we must use the same deduction rules.
+This is still somewhat vague, and so we introduce the example of disjunction elimination to make things more concrete.</p>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Disjunction Elimination</span></div>
+  <p>If $(F \lor G)$ appears on line $i$, lines $j$ to $k$ are a subproof with assumption $F$ and conclusion $H$, and lines $l$ to $m$ are a subproof with assumption $G$ and conclusion $H$, then we can write down $H$ on line $n$.</p>
+<p>$$
+\begin{array}{rll}
+i. &amp; (F \lor G) &amp; \\
+&amp; \vdots &amp; \\
+&amp; \begin{array}{|rll} j. &amp; F &amp; \mathsf{AS} \\ &amp; \vdots &amp; \\ k. &amp; H &amp; \end{array} &amp; \\
+&amp; \begin{array}{|rll} l. &amp; G &amp; \mathsf{AS} \\ &amp; \vdots &amp; \\ m. &amp; H &amp; \end{array} &amp; \\
+n. &amp; H &amp; \lor\mathsf{E}\ i, j\text{-}k, l\text{-}m
+\end{array}
+$$</p>
+</aside>
+<p>This looks complicated, but really isn’t.
+What this is really saying is: suppose you have, on line $i$, the statement $F$ or $G$.
+Then here is what you can do: imagine you had two subproofs that both conclude $H$, and have the same assumptions, except that one includes $F$ in its assumption list, and the other uses $G$.
+Then, and only then, can you conclude $H$ on line $n$.
+The rule says that one needs <strong>both</strong> subproofs to draw that conclusion.
+The subproofs themselves can use any line above them, except lines inside a subproof that has already ended.</p>
+<p><img src="https://randomwalks.xyz/blog/formal-methods/propositional-logic/./subproof-scope.svg" alt="Which lines a subproof can use" /></p>
+<h4 id="negation-and-contradiction-rules">Negation And Contradiction Rules</h4>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Contradiction Elimination</span></div>
+  <p>If $\bot$ appears on line $m$ of the proof, then for any formula $F$ we can write down $F$ on line $n$.</p>
+<p>$$
+\begin{array}{rll}
+m. &amp; \bot &amp; \\
+&amp; \vdots &amp; \\
+n. &amp; F &amp; \bot\mathsf{E}\ m
+\end{array}
+$$</p>
+</aside>
+<p>This is the famous saying, “<em>if my grandma had wheels, then she would be a bike</em>”.
+From a false statement, we may conclude anything.</p>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Negation Elimination</span></div>
+  <p>If $F$ appears on line $k$ and $\neg F$ appears on line $l$ of the proof, we can write down $\bot$ on line $n$.</p>
+<p>$$
+\begin{array}{rll}
+k. &amp; F &amp; \\
+&amp; \vdots &amp; \\
+l. &amp; \neg F &amp; \\
+&amp; \vdots &amp; \\
+n. &amp; \bot &amp; \neg\mathsf{E}\ k, l
+\end{array}
+$$</p>
+</aside>
+<p>That is, we have derived a contradiction.
+Using the same set of premises, we have derived both $F$ and $\neg F$, which is not possible.</p>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Negation Introduction</span></div>
+  <p>If lines $k$ to $l$ are a subproof with assumption $F$ and conclusion $\bot$, we can write down $\neg F$ on line $n$.</p>
+<p>$$
+\begin{array}{rll}
+&amp; \begin{array}{|rll} k. &amp; F &amp; \mathsf{AS} \\ &amp; \vdots &amp; \\ l. &amp; \bot &amp; \end{array} &amp; \\
+n. &amp; \neg F &amp; \neg\mathsf{I}\ k\text{-}l
+\end{array}
+$$</p>
+</aside>
+<p>If we derive a contradiction assuming $F$, then we can conclude that $F$ is false, or rather that not $F$ is true.</p>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Reductio Ad Absurdum</span></div>
+  <p>If lines $k$ to $l$ are a subproof with assumption $\neg F$ and conclusion $\bot$, we can write down $F$ on line $n$.</p>
+<p>$$
+\begin{array}{rll}
+&amp; \begin{array}{|rll} k. &amp; \neg F &amp; \mathsf{AS} \\ &amp; \vdots &amp; \\ l. &amp; \bot &amp; \end{array} &amp; \\
+n. &amp; F &amp; \mathsf{RAA}\ k\text{-}l
+\end{array}
+$$</p>
+</aside>
+<p>This is nearly the same as negation introduction with the assumption flipped, and a Latin name I do not understand.</p>
+<h4 id="conditional-rules">Conditional Rules</h4>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Conditional Elimination</span></div>
+  <p>If $(F \implies G)$ appears on line $k$ and $F$ appears on line $l$ of the proof, we can write down $G$ on line $n$.</p>
+<p>$$
+\begin{array}{rll}
+k. &amp; (F \implies G) &amp; \\
+&amp; \vdots &amp; \\
+l. &amp; F &amp; \\
+&amp; \vdots &amp; \\
+n. &amp; G &amp; {\Longrightarrow}\mathsf{E}\ k, l
+\end{array}
+$$</p>
+</aside>
+<p>In English, if someone tells us if $F$ then $G$, and $F$ is true, we can conclude $G$.</p>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Conditional Introduction</span></div>
+  <p>If lines $k$ to $l$ are a subproof with assumption $F$ and conclusion $G$, we can write down $(F \implies G)$ on line $n$.</p>
+<p>$$
+\begin{array}{rll}
+&amp; \begin{array}{|rll} k. &amp; F &amp; \mathsf{AS} \\ &amp; \vdots &amp; \\ l. &amp; G &amp; \end{array} &amp; \\
+n. &amp; (F \implies G) &amp; {\Longrightarrow}\mathsf{I}\ k\text{-}l
+\end{array}
+$$</p>
+</aside>
+<p>If there is a subproof assuming $F$ and concluding $G$, then we can conclude $F \implies G$.</p>
+<h4 id="bi-conditional-rules">Bi-conditional Rules</h4>
+<p>The last set of rules is self-explanatory, given how we already understand what if and only if means.</p>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Bi-conditional Introduction</span></div>
+  <p>If $(F \implies G)$ appears on line $k$ and $(G \implies F)$ appears on line $l$ of the proof, we can write down $(F \iff G)$ on line $n$.</p>
+<p>$$
+\begin{array}{rll}
+k. &amp; (F \implies G) &amp; \\
+&amp; \vdots &amp; \\
+l. &amp; (G \implies F) &amp; \\
+&amp; \vdots &amp; \\
+n. &amp; (F \iff G) &amp; {\Longleftrightarrow}\mathsf{I}\ k, l
+\end{array}
+$$</p>
+</aside>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Bi-conditional Elimination</span></div>
+  <p>If $(F \iff G)$ appears on line $m$ of the proof, we can write down $(F \implies G)$ on line $n$, or $(G \implies F)$ on line $n$.</p>
+<p>$$
+\begin{array}{rll}
+m. &amp; (F \iff G) &amp; \\
+&amp; \vdots &amp; \\
+n. &amp; (F \implies G) &amp; {\Longleftrightarrow}\mathsf{E}\ m
+\end{array}
+\qquad\qquad
+\begin{array}{rll}
+m. &amp; (F \iff G) &amp; \\
+&amp; \vdots &amp; \\
+n. &amp; (G \implies F) &amp; {\Longleftrightarrow}\mathsf{E}\ m
+\end{array}
+$$</p>
+</aside>
+<p>And that is it.
+Those are all the deduction rules of propositional logic.
+Now we have two things to discuss.</p>
+<ol>
+<li>How do we use them to write a real proof?</li>
+<li>Why these rules? How do we know these are enough? How do we know we could do with no fewer?</li>
+</ol>
+<p>We will first show a few examples next.</p>
+<h3 id="example-proof">Example Proof</h3>
+<p>We start with a singleton premise $\Gamma := \{(p_1 \land (p_2 \lor p_3))\}$ and we want to show that it implies $((p_1 \land p_2) \lor (p_1 \land p_3))$.</p>
+<aside class="callout theorem-block callout-theorem thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    </div>
+  <p>$\{(p_1 \land (p_2 \lor p_3))\} \vdash ((p_1 \land p_2) \lor (p_1 \land p_3))$</p>
+</aside>
+<aside class="callout callout-proof">
+  <div class="proof-header">Proof</div>
+  <p>$$
+\begin{array}{rll}
+1. &amp; (p_1 \land (p_2 \lor p_3)) &amp; \mathsf{PR} \\
+2. &amp; p_1 &amp; \land\mathsf{E}\ 1 \\
+3. &amp; (p_2 \lor p_3) &amp; \land\mathsf{E}\ 1 \\
+\begin{array}{r} 4. \\ 5. \\ 6. \end{array} &amp; \qquad\begin{array}{|l} p_2 \\ (p_1 \land p_2) \\ ((p_1 \land p_2) \lor (p_1 \land p_3)) \end{array} &amp; \begin{array}{l} \mathsf{AS} \\ \land\mathsf{I}\ 2, 4 \\ \lor\mathsf{I}\ 5 \end{array} \\
+\begin{array}{r} 7. \\ 8. \\ 9. \end{array} &amp; \qquad\begin{array}{|l} p_3 \\ (p_1 \land p_3) \\ ((p_1 \land p_2) \lor (p_1 \land p_3)) \end{array} &amp; \begin{array}{l} \mathsf{AS} \\ \land\mathsf{I}\ 2, 7 \\ \lor\mathsf{I}\ 8 \end{array} \\
+10. &amp; ((p_1 \land p_2) \lor (p_1 \land p_3)) &amp; \lor\mathsf{E}\ 3, 4\text{-}6, 7\text{-}9
+\end{array}
+$$</p>
+  <div class="qed" aria-label="End of proof">□</div>
+</aside>
+<p>This looks like a proof we would see in a maths textbook.
+Indeed, <a rel="noopener noreferrer external" target="_blank" href="https://cs.uwaterloo.ca/~eblais/">Eric Blais</a> goes over the exact proof in English in his <a rel="noopener noreferrer external" target="_blank" href="https://cs.uwaterloo.ca/~eblais/cs245e/f25/pl-formalproofs">notes on formal proofs</a>.</p>
+<h2 id="soundness-and-completeness">Soundness and Completeness</h2>
+<p>Finally, we get to trying to understand: why these rules?
+Actually, even before we ask why these, we could ask, what should we look for in a proof system?
+Now if you have any complexity theory background whatsoever, the first thing that pops out is that a proof system must be sound and complete.</p>
+<p>We say that a proof system (its deduction rules) is complete if</p>
+<aside class="callout theorem-block callout-theorem thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Completeness</span></div>
+  <p>For every set of formulae $\Gamma$ and every formula $F$, if $\Gamma \models F$, then $\Gamma \vdash F$.</p>
+</aside>
+<p>This is saying if $F$ is really a logical consequence of $\Gamma$, then using our proof system we can derive $F$ from $\Gamma$.</p>
+<p>We say a proof system (its deduction rules) is sound if</p>
+<aside class="callout theorem-block callout-theorem thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Soundness</span></div>
+  <p>For every set of formulae $\Gamma$ and every formula $F$, if $\Gamma \vdash F$, then $\Gamma \models F$.</p>
+</aside>
+<p>This is saying, whenever we derive $F$ from $\Gamma$, $F$ really is a logical consequence of $\Gamma$.
+Note that logical consequence is about the truth table (semantics).
+That is our definition of the <strong>truth</strong>.
+So for any proof system to be any good, it must reflect the truth.
+It can be shown that the above proof system is <strong>both</strong> sound and complete.</p>
+<section class="footnotes">
+<ol class="footnotes-list">
+<li id="fn-premises">
+<p>Sentences that are given to us as true are referred to as premises. So we have two premises. <a href="https://randomwalks.xyz/blog/formal-methods/propositional-logic/#fr-premises-1">↩</a></p>
+</li>
+<li id="fn-set">
+<p>In these notes, we do not necessarily mean that a set is defined according to the ZFC axioms. It suffices to just think of it as a collection of items, as described in Chapter 1 of Naive Set Theory, by Halmos. <a href="https://randomwalks.xyz/blog/formal-methods/propositional-logic/#fr-set-1">↩</a></p>
+</li>
+<li id="fn-not-explicit">
+<p>Although it is not clear to me that there is one book or resource that lists all the rules. <a href="https://randomwalks.xyz/blog/formal-methods/propositional-logic/#fr-not-explicit-1">↩</a></p>
+</li>
+</ol>
+</section>
+
+    </div>
+  </div>
+</article>
+
+  </main>
+
+  <footer class="site-footer">
+    <!-- <div> -->
+    <!--   <h2>Working Notes</h2> -->
+    <!--   <p>Something to say</p> -->
+    <!-- </div> -->
+    
+    <!-- <div> -->
+    <!--   <h2>Elsewhere</h2> -->
+    <!--   <ul> -->
+    <!--     <li><a href="https://randomwalks.xyz/atom.xml">Atom feed</a></li> -->
+    <!--     <li><a href="https://randomwalks.xyz/tags">Browse by tag</a></li> -->
+    <!--   </ul> -->
+    <!-- </div> -->
+    
+  </footer>
+
+  <script>
+    document.querySelectorAll('pre').forEach(function (pre) {
+      if (!pre.querySelector('code')) return;
+      var button = document.createElement('button');
+      button.className = 'copy-code';
+      button.type = 'button';
+      button.textContent = 'Copy';
+      button.addEventListener('click', function () {
+        var clone = pre.querySelector('code').cloneNode(true);
+        clone.querySelectorAll('.giallo-ln').forEach(function (line) { line.remove(); });
+        navigator.clipboard.writeText(clone.textContent).then(function () {
+          button.textContent = 'Copied';
+          window.setTimeout(function () { button.textContent = 'Copy'; }, 1400);
+        });
+      });
+      pre.appendChild(button);
+    });
+  </script>
+  <script>
+    window.addEventListener('load', function () {
+      function containShortcodeMath() {
+        var selector =
+          '.callout mjx-container[display="true"], ' +
+          '.comparison-dual mjx-container[display="true"], ' +
+          '.comparison-single mjx-container[display="true"]';
+
+        function wrap(equation) {
+          if (equation.parentElement.classList.contains('shortcode-math-scroll')) return;
+          var boundary = document.createElement('span');
+          boundary.className = 'shortcode-math-scroll';
+          equation.before(boundary);
+          boundary.appendChild(equation);
+        }
+
+        document.querySelectorAll(selector).forEach(wrap);
+
+        document.querySelectorAll(
+          '.callout mjx-container:not([display="true"]), ' +
+          '.comparison-dual mjx-container:not([display="true"]), ' +
+          '.comparison-single mjx-container:not([display="true"])'
+        ).forEach(function (equation) {
+          var line = equation.closest('li, p') || equation.parentElement;
+          if (equation.getBoundingClientRect().width > line.clientWidth) wrap(equation);
+        });
+      }
+
+      if (window.MathJax && MathJax.startup && MathJax.startup.promise) {
+        MathJax.startup.promise.then(containShortcodeMath);
+      } else {
+        containShortcodeMath();
+      }
+    });
+  </script>
+  <script>
+    (function () {
+      var prose = document.querySelector('.prose');
+      if (!prose || prose.querySelector('.bibliography')) return;
+
+      var citations = prose.querySelectorAll('a.citation[data-cite-key]');
+      if (!citations.length) return;
+
+      var bibliography = document.createElement('div');
+      var heading = document.createElement('h2');
+      var list = document.createElement('ol');
+      var seen = new Set();
+
+      bibliography.className = 'bibliography';
+      heading.textContent = 'References';
+      bibliography.append(heading, list);
+
+      citations.forEach(function (citation) {
+        var key = citation.dataset.citeKey;
+        if (!key || seen.has(key)) return;
+        seen.add(key);
+
+        var item = document.createElement('li');
+        var title = document.createElement('span');
+        var authors = citation.dataset.citeAuthors;
+        var venue = citation.dataset.citeVenue;
+        var year = citation.dataset.citeYear;
+
+        item.id = 'ref-' + key;
+        if (authors) item.append(document.createTextNode(authors + '. '));
+        title.className = 'bib-title';
+        title.textContent = citation.dataset.citeTitle;
+        item.append(title);
+        if (citation.dataset.citeTitle) item.append(document.createTextNode('.'));
+        if (venue) {
+          var venueElement = document.createElement('em');
+          venueElement.textContent = venue;
+          item.append(document.createTextNode(' '), venueElement);
+        }
+        if (year) item.append(document.createTextNode((venue ? ', ' : ' ') + year));
+        item.append(document.createTextNode('.'));
+        list.appendChild(item);
+      });
+
+      prose.appendChild(bibliography);
+    })();
+
+    document.addEventListener('click', function (event) {
+      var back = event.target.closest('.bib-back');
+      if (back) {
+        event.preventDefault();
+        var source = document.getElementById(back.getAttribute('data-source'));
+        if (source) source.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      var link = event.target.closest('a.citation[href^="#ref-"]');
+      if (!link) return;
+
+      event.preventDefault();
+      document.querySelectorAll('.citation-highlight').forEach(function (item) {
+        item.classList.remove('citation-highlight');
+      });
+      document.querySelectorAll('.bib-back').forEach(function (item) { item.remove(); });
+
+      var target = document.getElementById(decodeURIComponent(link.getAttribute('href').slice(1)));
+      if (!target) return;
+
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target.classList.add('citation-highlight');
+
+      if (!link.id) link.id = 'cite-source-' + target.id;
+      var arrow = document.createElement('a');
+      arrow.className = 'bib-back';
+      arrow.setAttribute('data-source', link.id);
+      arrow.setAttribute('href', '#' + link.id);
+      arrow.setAttribute('aria-label', 'Back to citation');
+      arrow.textContent = ' ↩';
+      target.appendChild(arrow);
+    });
+  </script>
+  <script>
+    // Expose the pinned header's height so sticky elements and anchor jumps sit below it.
+    (function () {
+      var header = document.querySelector('.site-header');
+      if (!header) return;
+      function update() {
+        document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+      }
+      update();
+      if (window.ResizeObserver) new ResizeObserver(update).observe(header);
+      else window.addEventListener('resize', update);
+    })();
+  </script>
+  <script defer src="https://randomwalks.xyz/search.js?h=fc484d91e37c4f6c4c2a"></script>
+  
+<script defer src="https://randomwalks.xyz/tag-colours.js?h=862d01e15ac82a14daed"></script>
+
+
+
+<script>
+  (function () {
+    var prose = document.querySelector('.prose');
+    if (!prose) return;
+
+    var references = prose.querySelectorAll('.footnote-reference');
+    var footnotes = prose.querySelector('.footnotes');
+    if (!footnotes) return;
+
+    function removeRedundantFootnoteHeading() {
+      var heading = prose.querySelector('#footnotes-and-references');
+      if (!heading || heading.nextElementSibling !== footnotes) return;
+
+      heading.remove();
+      document.querySelectorAll('.contents a[href="#footnotes-and-references"]').forEach(function (link) {
+        var item = link.closest('li');
+        if (item) item.remove();
+      });
+    }
+
+    if (!references.length) {
+      if (!footnotes.querySelector('li')) {
+        removeRedundantFootnoteHeading();
+        footnotes.remove();
+      }
+      return;
+    }
+
+    var transformed = 0;
+    references.forEach(function (reference) {
+      var link = reference.querySelector('a');
+      if (!link) return;
+
+      var targetId = new URL(link.href, document.baseURI).hash.slice(1);
+      var definition = targetId ? document.getElementById(targetId) : null;
+      if (!definition) return;
+
+      transformed += 1;
+      var noteId = 'sidenote-' + transformed;
+      var clone = definition.cloneNode(true);
+      clone.querySelectorAll('a').forEach(function (candidate) {
+        if (new URL(candidate.href, document.baseURI).hash.indexOf('#fr-') === 0) candidate.remove();
+      });
+
+      var noteBody = Array.from(clone.children).map(function (child) {
+        return child.tagName === 'P' ? child.innerHTML : child.outerHTML;
+      }).join(' ');
+
+      var number = document.createElement('button');
+      number.type = 'button';
+      number.className = 'sidenote-number';
+      number.textContent = link.textContent;
+      number.setAttribute('aria-expanded', 'false');
+      number.setAttribute('aria-controls', noteId);
+      number.setAttribute('aria-label', 'Show footnote ' + link.textContent);
+
+      var note = document.createElement('span');
+      note.className = 'sidenote';
+      note.id = noteId;
+      note.innerHTML = '<span class="sidenote-num">' + link.textContent + '.</span> ' + noteBody;
+
+      number.addEventListener('click', function () {
+        var open = note.classList.toggle('is-open');
+        number.setAttribute('aria-expanded', String(open));
+      });
+
+      reference.replaceWith(number, note);
+    });
+
+    if (transformed) {
+      prose.classList.add('footnotes-are-sidenotes');
+      removeRedundantFootnoteHeading();
+    }
+  })();
+</script>
+
+
+
+</body>
+</html>

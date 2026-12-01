@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 300" width="500" height="300" role="img" aria-label="Line 4, inside a nested subproof, can use lines 1 and 2. Line 8, inside a later subproof, cannot use line 3, because the subproof containing line 3 has already ended.">
+  <defs>
+    <marker id="head-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#15803d"/>
+    </marker>
+    <marker id="head-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+  <style>
+    .num { font-family: "DejaVu Serif", serif; font-size: 15px; fill: #222; text-anchor: end; dominant-baseline: central; }
+    .var { font-family: "STIX Two Math", "Cambria Math", "DejaVu Serif", serif; font-size: 17px; font-style: italic; fill: #222; dominant-baseline: central; }
+    .sub { font-size: 11px; font-style: normal; }
+    .just { font-family: "DejaVu Sans", sans-serif; font-size: 13px; fill: #222; dominant-baseline: central; }
+    .bar { stroke: #222; stroke-width: 1.5; fill: none; }
+    .green { stroke: #15803d; stroke-width: 1.5; fill: none; }
+    .red { stroke: #b91c1c; stroke-width: 1.5; fill: none; }
+    .label-green { font-family: "DejaVu Sans", sans-serif; font-size: 13px; fill: #15803d; dominant-baseline: central; }
+    .label-red { font-family: "DejaVu Sans", sans-serif; font-size: 13px; fill: #b91c1c; dominant-baseline: central; }
+  </style>
+
+  <!-- subproof bars and assumption underlines -->
+  <line class="bar" x1="88" y1="58" x2="88" y2="178"/>
+  <line class="bar" x1="88" y1="82" x2="128" y2="82"/>
+  <line class="bar" x1="112" y1="90" x2="112" y2="146"/>
+  <line class="bar" x1="112" y1="114" x2="150" y2="114"/>
+  <line class="bar" x1="88" y1="218" x2="88" y2="274"/>
+  <line class="bar" x1="88" y1="242" x2="128" y2="242"/>
+
+  <!-- line numbers -->
+  <text class="num" x="70" y="40">1.</text>
+  <text class="num" x="70" y="72">2.</text>
+  <text class="num" x="70" y="104">3.</text>
+  <text class="num" x="70" y="136">4.</text>
+  <text class="num" x="70" y="168">5.</text>
+  <text class="num" x="70" y="200">6.</text>
+  <text class="num" x="70" y="232">7.</text>
+  <text class="num" x="70" y="264">8.</text>
+
+  <!-- formulas -->
+  <text class="var" x="84" y="40">F<tspan class="sub" dy="4">1</tspan></text>
+  <text class="var" x="100" y="72">F<tspan class="sub" dy="4">2</tspan></text>
+  <text class="var" x="124" y="104">F<tspan class="sub" dy="4">3</tspan></text>
+  <text class="var" x="124" y="136">F<tspan class="sub" dy="4">4</tspan></text>
+  <text class="var" x="100" y="168">F<tspan class="sub" dy="4">5</tspan></text>
+  <text class="var" x="84" y="200">F<tspan class="sub" dy="4">6</tspan></text>
+  <text class="var" x="100" y="232">F<tspan class="sub" dy="4">7</tspan></text>
+  <text class="var" x="100" y="264">F<tspan class="sub" dy="4">8</tspan></text>
+
+  <!-- justifications -->
+  <text class="just" x="160" y="72">AS</text>
+  <text class="just" x="160" y="104">AS</text>
+  <text class="just" x="160" y="232">AS</text>
+
+  <!-- line 4 can use lines 1 and 2 -->
+  <path class="green" d="M190,136 H250 V40 H192" marker-end="url(#head-green)"/>
+  <path class="green" d="M250,72 H192" marker-end="url(#head-green)"/>
+  <text class="label-green" x="262" y="88">line 4 can use lines 1 and 2</text>
+
+  <!-- line 8 cannot use line 3 -->
+  <path class="red" d="M50,264 H24 V104 H48" marker-end="url(#head-red)"/>
+  <circle cx="24" cy="184" r="8" fill="#fff" stroke="#b91c1c" stroke-width="1.5"/>
+  <path class="red" d="M20,180 L28,188 M28,180 L20,188"/>
+  <text class="label-red" x="190" y="256">line 8 cannot use line 3,</text>
+  <text class="label-red" x="190" y="274">its subproof has already ended</text>
+</svg>
