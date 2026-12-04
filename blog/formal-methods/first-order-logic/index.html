@@ -1,0 +1,1038 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>First Order Logic — Random Walks</title>
+  <meta name="description" content="">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff">
+  <script src="https://randomwalks.xyz/theme.js?h=022c5e6dda6564ebbb98"></script>
+  <link rel="stylesheet" href="https://randomwalks.xyz/style.css?h=fa79df2f9887c14f62bf">
+  <link rel="alternate" type="application/atom+xml" title="Random Walks" href="https://randomwalks.xyz/atom.xml">
+  
+  
+  
+  
+  
+  
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        tags: 'ams',
+        macros: {
+          Field: '{\\mathbb{F}}',
+          field: '{\\mathbb{F}}',
+          Mont: ['{\\widetilde{#1}}', 1],
+          Lagrange: ['{\\mathcal{L}_{#1}\\left(#2\\right)}', 2],
+          TauConstraints: '{\\tau_y}',
+          TauTime: '{\\tau_{\\text{cycle}}}',
+          TauGroup: '{\\tau_b}',
+          MLE: ['{\\widetilde{#1}}', 1],
+          tf: ['{\\widetilde{#1}}', 1],
+          eq: ['{\\widetilde{\\mathsf{eq}}\\left(#1, #2\\right)}', 2],
+          Def: '{:=}',
+          ChallengeSet: '{\\mathsf{C}}',
+          Complement: ['{\\neg{#1}}', 1],
+          Size: ['{\\left|#1\\right|}', 1],
+          Length: ['{L\\left(#1\\right)}', 1],
+          Lenght: ['{L\\left(#1\\right)}', 1],
+          Exp: ['{2^{#1}}', 1],
+          BigOmega: ['{\\Omega\\left(#1\\right)}', 1],
+          BigO: ['{O\\ \\left(#1\\right)}', 1],
+          boundary: ['{\\partial\\!\\left(#1\\right)}', 1],
+          OntoPHP: ['{\\operatorname{OFPHP}(#3^{#1}_{#2})}', 3],
+          PHP: ['{\\operatorname{PHP}(#3^{#1}_{#2})}', 3],
+          PHPBasic: ['\\PHP{n}{n-1}{K}'],
+          FPHP: ['{\\operatorname{FPHP}(#3^{#1}_{#2})}', 3], 
+          poly: '{\\operatorname{poly}}',
+          criticalAlpha: ['{\\alpha_{#1}}', 1],
+          CPlus: '{\\textcolor{blue}{C^{+}}}',
+          CStar: ['C'],
+          Axioms: '{\\mathcal{A}}',
+          GraphNbrs: ['{N_G(#1)}', 1],
+          ClauseNbrs: ['{N_C(#1)}', 1],
+          PseudoWidth: ['{\\mathcal{P}_{\\vec{d},#2}\\left(#1\\right)}', 2],
+          SuperHeavy: ['{\\mathcal{P}_{#2}\\left(#1\\right)}', 2],
+          SmallO: ['{o\\!(#1)}', 1],
+          Closure: ['{\\operatorname{Cl}(#1)}', 1],
+          ClosureParam: ['{\\operatorname{Cl}(#1)}', 1],
+          Dim: ['{\\dim(#1)}', 1],
+          Span: ['{\\operatorname{span}\\left\\{#1\\right\\}}', 1],
+          domain: ['{\\operatorname{dom}(#1)}', 1],
+          False: '{\\bot}',
+          opening: ['{r^{(#1)}_{\\text{#2}}}', 2],
+          NP: '{\\mathsf{NP}}',
+          Naturals: '{\\mathbb{N}}',
+          bit: '{\\{0,1\\}}',
+          samples: '{\\xleftarrow{\\$}}'
+        }
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+    };
+  </script>
+  
+  <script defer src="https://randomwalks.xyz/vendor/mathjax-3.2.2/es5/tex-chtml.js"></script>
+  
+  
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <a class="wordmark" href="https://randomwalks.xyz" aria-label="Random Walks — home">
+      <span>Random Walks</span>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="https://randomwalks.xyz/publications/">Publications</a>
+      <a href="https://randomwalks.xyz/blog/">Notes</a>
+      <a href="https://randomwalks.xyz/travel/">Miscellaneous</a>
+      <a href="https://randomwalks.xyz/cv/">CV</a>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" hidden>
+        <svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 13A9 9 0 0 1 11 3.2 9 9 0 1 0 20.8 13Z"/></svg>
+        <svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <!-- <a href="https://randomwalks.xyz/tags">Tags</a> -->
+      <!-- <a href="https://randomwalks.xyz/atom.xml">Feed</a> -->
+    </nav>
+  </header>
+
+  <div class="command-palette" id="command-palette" data-index-url="https://randomwalks.xyz/search_index.en.json" hidden>
+    <button class="command-backdrop" type="button" aria-label="Close search" data-command-close></button>
+    <section class="command-dialog" role="dialog" aria-modal="true" aria-labelledby="command-title">
+      <h2 class="visually-hidden" id="command-title">Search page titles</h2>
+      <div class="command-query">
+        <span aria-hidden="true">›</span>
+        <input id="command-input" type="search" placeholder="Search titles…" autocomplete="off" autocapitalize="none" spellcheck="false" aria-controls="command-results" aria-autocomplete="list">
+        <kbd>Esc</kbd>
+      </div>
+      <ol class="command-results" id="command-results" role="listbox"></ol>
+      <p class="command-status" role="status" aria-live="polite"></p>
+      <footer class="command-help"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span></footer>
+    </section>
+  </div>
+
+  
+
+  <main id="main-content">
+    
+
+
+
+
+
+
+
+
+<article class="note footnotes-right note--side-toc">
+  <header class="note-header">
+    <h1>First Order Logic</h1>
+    <div class="note-meta">
+      <span class="note-authors">By Ari</span>
+      
+        
+        
+        
+        <span class="note-dates">
+          
+            <span class="note-date"><span class="note-date__label">Published</span> <time datetime="2026-12-01">01 December 2026</time></span>
+            <span class="note-date"><span class="note-date__label">Last updated</span> <time datetime="2026-12-02">02 December 2026</time></span>
+          
+        </span>
+      
+      
+      <ul class="tag-list" aria-label="Tags">
+        <li><a href="https://randomwalks.xyz/tags/formal-methods/">#formal-methods</a></li><li><a href="https://randomwalks.xyz/tags/logic/">#logic</a></li>
+      </ul>
+      
+    </div>
+    
+  </header>
+
+  <div class="note-layout note-layout--side">
+    
+    <nav class="contents contents-side" aria-label="Table of contents">
+      <h2>Contents</h2>
+      
+<ol>
+  
+  <li class="toc-level-2">
+    <a href="#motivation-why-do-we-need-yet-another-logic">Motivation - Why Do We Need Yet Another Logic?</a>
+    
+  </li>
+  
+  <li class="toc-level-2">
+    <a href="#syntax-of-first-order-logic-fol">Syntax Of First Order Logic (FOL)</a>
+    
+      
+<ol>
+  
+  <li class="toc-level-3">
+    <a href="#logical-symbols">Logical Symbols</a>
+    
+  </li>
+  
+  <li class="toc-level-3">
+    <a href="#non-logical-symbols">Non-Logical Symbols</a>
+    
+      
+<ol>
+  
+  <li class="toc-level-4">
+    <a href="#examples-of-signatures">Examples Of Signatures</a>
+    
+  </li>
+  
+</ol>
+
+    
+  </li>
+  
+  <li class="toc-level-3">
+    <a href="#grammar-rules">Grammar Rules</a>
+    
+  </li>
+  
+</ol>
+
+    
+  </li>
+  
+  <li class="toc-level-2">
+    <a href="#semantics">Semantics</a>
+    
+      
+<ol>
+  
+  <li class="toc-level-3">
+    <a href="#some-notation-and-definitions">Some Notation And Definitions</a>
+    
+      
+<ol>
+  
+  <li class="toc-level-4">
+    <a href="#examples-of-tautologies-in-fol">Examples of Tautologies in FOL</a>
+    
+  </li>
+  
+</ol>
+
+    
+  </li>
+  
+</ol>
+
+    
+  </li>
+  
+  <li class="toc-level-2">
+    <a href="#models-and-theories">Models and Theories</a>
+    
+  </li>
+  
+  <li class="toc-level-2">
+    <a href="#formal-proofs-in-fol-deduction-rules">Formal Proofs In FOL (Deduction Rules)</a>
+    
+  </li>
+  
+  <li class="toc-level-2">
+    <a href="#examples-of-using-our-system">Examples of Using Our System</a>
+    
+  </li>
+  
+  <li class="toc-level-2">
+    <a href="#resources">Resources</a>
+    
+  </li>
+  
+</ol>
+
+    </nav>
+    
+
+    <div class="prose">
+      <p>$\renewcommand{\implies}{\rightarrow}$
+$\newcommand{\Val}[1]{\mathsf{Val}_{\mathcal{M}}{\left(#1\right)}}$
+$\renewcommand{\iff}{\leftrightarrow}$</p>
+<h2 id="motivation-why-do-we-need-yet-another-logic">Motivation - Why Do We Need Yet Another Logic?</h2>
+<p>Earlier, we defined the language of <a href="https://randomwalks.xyz/blog/formal-methods/propositional-logic/">propositional logic</a>.
+Every logic acts on some base object.
+In propositional logic, the base object was <em>atomic propositions</em>, which were statements that could either be true or false and did not contain any logical connectives.
+In this set of notes we show that propositional logic is not sufficient to express a large amount of reasoning we are used to.
+The primary reason is that the base object of reasoning, the proposition, is not granular enough.
+This phenomenon is clearly described by the following example from middle school mathematics.</p>
+<p>$$
+\begin{align}
+3 + 2 &amp;= 5 \\
+5 &amp;&gt; 1  \\
+\hline
+\therefore 3 + 2 &amp;&gt; 1
+\end{align}
+$$</p>
+<p>We are given a premise which consists of two inequalities (1) and (2), from which we can conclude (3).
+We have 3 propositions $p, q$ and $r$.</p>
+<p>$$
+\begin{align*}
+p: &amp;\quad 3 + 2 &amp;= 5 \\
+q: &amp;\quad  5 &amp;&gt; 1  \\
+\hline
+r: &amp;\quad  3 + 2 &amp;&gt; 1
+\end{align*}
+$$</p>
+<p>They are atomic as we cannot further break them down into simpler propositions using our logical connectives $\land, \lor, \neg, \implies, \iff$.
+Our premises form the set $\{p, q\}$, and the conclusion is $r$, but as stated $\{p, q\} \not \models r$.
+The parse tree is just 3 independent propositions.
+There is no way to propagate meaning from $p$ and $q$ to $r$.</p>
+<p><strong>What went wrong?</strong></p>
+<p>We know that $r$ is true from colloquial mathematical reasoning (which, as we will show, is based on at least first order logic, if not higher orders).
+To deduce the conclusion, what we really have to do is “break up” the atomic propositions.
+$3+2=5$ is not a generic statement that is true or false, but rather a statement about</p>
+<ol>
+<li>Constants $3, 2$ and $5$ from some domain.</li>
+<li>Functions, like addition, applied to these constants, and</li>
+<li>Predicates (like equality, or greater than) about the constants that are either true or false.</li>
+</ol>
+<p>The syntax of propositional logic is not rich enough to express this reasoning.
+This is why we need a new kind of logic that has richer syntax and semantics.</p>
+<h2 id="syntax-of-first-order-logic-fol">Syntax Of First Order Logic (FOL)</h2>
+<p>To describe first order logic, once again, we need to first describe what a well-formed sentence in FOL looks like.
+As discussed earlier, syntax is given by an alphabet and grammar (rules for sticking symbols together, defined recursively).</p>
+<p>Unlike in propositional logic, however, we do not define a single first-order language but rather a whole class of languages.
+The well-formed strings of FOL contain two kinds of symbols - (1) Logical symbols common to all first-order languages, (2) Non-logical symbols that vary from language to language.</p>
+<h3 id="logical-symbols">Logical Symbols</h3>
+<p>This builds on propositional logic in that it shares some of the symbols.</p>
+<ul>
+<li>The connectives $\land$, $\lor$, $\neg$, $\implies$, and $\iff$.</li>
+<li>The quantifiers $\forall$ and $\exists$ (these are new, and in semantics we will see what they mean).</li>
+<li>Variable symbols $x_1, x_2, \ldots$. Earlier, variables were atomic propositions that were either true or false. Now these variables will be elements of some set called the domain. This will become clear shortly.</li>
+<li>The equality symbol $=$ that allows us to declare that two domain elements are equal.</li>
+<li>Parentheses and commas for grouping.</li>
+</ul>
+<p><strong>All FOL languages will have these symbols.</strong></p>
+<aside class="callout theorem-block callout-remark">
+  <div class="callout-title">Looking Ahead</div>
+  <p>Now already we have mentioned the word domain a few times.
+The base object of study for FOL is elements of some domain.
+The domain is specified as part of semantics.
+Just like we were passing truth assignments to evaluate propositional formulae, we will pass an object called a structure to evaluate FOL sentences.</p>
+</aside>
+<h3 id="non-logical-symbols">Non-Logical Symbols</h3>
+<ul>
+<li>a set of constant symbols,</li>
+<li>a set of function symbols, and</li>
+<li>a set of predicate symbols.</li>
+</ul>
+<p>In addition, each function and predicate symbol in a first-order language is associated with a positive integer which we call its arity.
+Functions and predicates of arity 1 are called unary functions and predicates respectively; those of arity 2 are called binary and so on.</p>
+<p>We should state that when we say function here, we will almost always mean a map that takes an $n$-tuple of domain elements and maps to some $m$-tuple of domain elements, where $m,n \ge 1$.</p>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Signature</span></div>
+  <p>The signature of a first-order language defines the <strong>constant</strong>, <strong>function</strong>, and <strong>predicate symbols</strong> of the language as well as the <strong>arity</strong> of each function and predicate symbol.</p>
+</aside>
+<h4 id="examples-of-signatures">Examples Of Signatures</h4>
+<ol>
+<li>
+<p><strong>ZFC Set Theory:</strong> The signature contains <em>only</em> a single binary predicate $\{\in\}$ and nothing else. No constants or functions. Later we will spend an entire post re-deriving this theory.</p>
+</li>
+<li>
+<p><strong>Graph theory:</strong> A signature for graph theory is $\{E\}$, a single binary predicate $E$.</p>
+</li>
+</ol>
+<p>These signatures might not seem intuitive or meaningful yet.
+We have all seen graphs.
+We usually write it as $G = (V, E)$ where $E : V \times V \rightarrow \{\top, \bot\}$ tells us if an edge exists or not.
+But where are the vertices?
+Why are they not part of the signature?
+The vertices in the case of graph theory will be domain elements that need to be defined only when we are assigning meaning.</p>
+<p>In general, domain elements might be numbers, sets, or other types of objects, depending on the language and its interpretation.
+The constants in the signature represent specific elements in the domain.</p>
+<h3 id="grammar-rules">Grammar Rules</h3>
+<p>Grammar refers to the set of rules that allow us to stitch symbols together to make well-formed sentences.
+Again, we reiterate that we use the phrases sentence and formula interchangeably.
+A sentence in this logic is made of terms.
+That is, the parse tree of a sentence has terms as leaves.
+And terms are made up of variables or constants.
+So the parse tree of a term has variables or constants as leaves.</p>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Term</span></div>
+  <p>A string $s$ is a term if and only if</p>
+<ol>
+<li>$s$ is a propositional variable or constant symbol.</li>
+<li>$s = f(t_1, \ldots, t_n)$ where $f$ is an $n$-ary function symbol and $t_1, \ldots, t_n$ are terms, for $n \ge 1$.</li>
+</ol>
+</aside>
+<p>Consider the following signature where $(\cdot)$ denotes the arity.</p>
+<p>$$
+\Sigma = \bigl(
+\underbrace{\lbrace 0\rbrace}_{\text{constants}},
+\underbrace{\lbrace S^{(1)}, +^{(2)}\rbrace}_{\text{functions}},
+\underbrace{\lbrace &gt;^{(2)}\rbrace}_{\text{predicates}}
+\bigr)
+$$</p>
+<p>This signature is able to express the middle school problem we started with.
+Now, to make notation a little less cluttered, we use labels.</p>
+<p>$$
+\begin{align*}
+1 &amp;:= S(0) \\<br />
+2 &amp;:= S(S(0)) \\<br />
+&amp; \ldots \\
+5 &amp;= S(S(S(S(S(0)))))
+\end{align*}
+$$</p>
+<p>Thus, the terms in the premises are given by the following parse trees according to the definition.</p>
+<p><img src="https://randomwalks.xyz/blog/formal-methods/first-order-logic/./term-parse-trees.svg" alt="Parse trees of the terms 3 + 2 and 5" /></p>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Sentences or Formulae</span></div>
+  <p>A string $s$ is a formula or sentence <strong>if and only if</strong></p>
+<ol>
+<li>
+<p>$s = P(t_1, \ldots, t_n)$ for some $n$-ary predicate $P$ in the signature and $n$ terms $t_1, \ldots, t_n$ for $n \ge 1$.</p>
+</li>
+<li>
+<p>For sentences $\phi$ and $\psi$, $s$ is a sentence if it is of the form
+$$
+\phi \land \psi,\quad \phi \lor \psi, \quad \neg \phi, \quad \phi \implies \psi, \quad \phi \iff \psi
+$$</p>
+</li>
+<li>
+<p>For sentences $\phi$ and $\psi$, $s = \forall x \phi$ or $s = \exists x \phi$.</p>
+</li>
+</ol>
+</aside>
+<p>We can now express the opening argument as a single formula.</p>
+<p>$$
+\bigl((3 + 2 = 5) \land (5 &gt; 1)\bigr) \implies (3 + 2 &gt; 1)
+$$</p>
+<p>Its parse tree shows the first premise in green, the second premise in blue, and the conclusion in red. The numeral nodes abbreviate the terms built from $S$ and $0$ defined above.</p>
+<p><img src="https://randomwalks.xyz/blog/formal-methods/first-order-logic/./formula-parse-tree.svg" alt="Parse tree of the full formula, with the two premises in green and blue and the conclusion in red" /></p>
+<p>A sentence/formula can be either <strong>atomic</strong> or <strong>compound</strong>.</p>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Atomic Formula</span></div>
+  <p>A formula is <strong>atomic</strong> when it is of the form $P(t_1, \ldots, t_n)$ for some predicate $P$ and terms $t_1, \ldots, t_n$.</p>
+</aside>
+<p>In the example above, both premises $3 + 2 = 5$ and $5 &gt; 1$, and the conclusion $3 + 2 &gt; 1$ are atomic formulae.</p>
+<h2 id="semantics">Semantics</h2>
+<p>The signature of a first-order language specifies which symbols are used to represent constants, functions, and predicates.
+These do not, however, give meaning to symbols.
+In propositional logic, meaning was straightforward.
+Give truth assignments to atomic propositions in the leaves of the parse tree, and propagate upwards.
+The rules of propagating were given by truth tables.
+Now we will need a bit more machinery.</p>
+<blockquote>
+<p>TODO: do not like this definition</p>
+</blockquote>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Structure Of A Signature</span></div>
+  <p>The structure $\mathcal{M}$ of a signature $\Sigma$ specifies:</p>
+<ol>
+<li>The domain $\mathcal{D}$, a non-empty set of elements.</li>
+<li>An element $c_\mathcal{M}$ for every constant $c$ in the signature.</li>
+<li>A function $f_\mathcal{M}: \mathcal{D}^n \rightarrow \mathcal{D}$ for every $n$-ary function in the signature for all $n \in \Naturals$.</li>
+</ol>
+</aside>
+<p>Continuing with the example, the domain is defined as follows.
+The function $S$ denotes the successor function, mapping $0$ to $S(0)$, $S(0)$ to $S(S(0))$, and so on.</p>
+<p>$$
+\mathcal{D}=\lbrace 0,S(0),S(S(0)),\ldots\rbrace
+$$
+Now this is annoying to read.
+So we will use nice labels like you have seen in maths textbooks and write $\mathcal{D}$ as
+$$
+\mathcal{D}=\lbrace 0,1,2,\ldots\rbrace
+$$</p>
+<p>This domain $\mathcal{D}$ is often referred to as the natural numbers, so we can write $\mathcal{D}=\Naturals$.</p>
+<p>Define the binary function $+ : \mathcal{D}^2\to\mathcal{D}$ for all $a,b\in\mathcal{D}$ as follows.</p>
+<p>$$
+\begin{align*}
+a+0 &amp;= a, \\
+a+S(b) &amp;= S(a+b).
+\end{align*}
+$$</p>
+<p>Finally, the greater than predicate is also defined as we would expect.</p>
+<p>$$
+a&gt;b\quad\iff\quad a\in\lbrace S(b),S(S(b)),\ldots\rbrace\qquad(a,b\in\mathcal{D}).
+$$</p>
+<p>Now observe that we have assigned <em>meaning</em> to all the functions and predicates in the signature.
+We have defined a domain.
+We are now able to propagate meaning up the parse tree.
+Evaluation is always this - we assign meaning to the leaves and use rules for propagating up the tree.</p>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Evaluation Rules</span></div>
+  <ol>
+<li>Evaluation of terms. For any constant $c$, function $f$, and term $t$, we have</li>
+</ol>
+<p>$$
+\begin{align*}
+\Val{c} &amp;= c_\mathcal{M},\\
+\Val{f(t)} &amp;= f_\mathcal{M}(\Val{t})
+\end{align*}
+$$</p>
+<ol start="2">
+<li>Evaluation of predicates. A predicate is true when its term values belong to the relation assigned to it by the structure; equality compares term values.</li>
+</ol>
+<p>$$
+\begin{align*}
+\Val{t_1=t_2} &amp;=
+\begin{cases}
+\top &amp; \text{if }\Val{t_1}=\Val{t_2},\\
+\bot &amp; \text{otherwise},
+\end{cases}\\
+\Val{P(t_1,\ldots,t_n)} &amp;=
+\begin{cases}
+\top &amp; \text{if }(\Val{t_1},\ldots,\Val{t_n})\in P_\mathcal{M},\\
+\bot &amp; \text{otherwise}.
+\end{cases}
+\end{align*}
+$$</p>
+<ol start="3">
+<li>Evaluation of quantifiers. Write $\phi_{[x/d]}$ for the result of replacing free occurrences of $x$ in $\phi$ by an element $d$ of the domain.</li>
+</ol>
+<p>$$
+\begin{align*}
+\Val{\exists x\phi} &amp;=
+\begin{cases}
+\top &amp; \text{if some }d\in\mathcal{D}\text{ makes }\Val{\phi_{[x/d]}}=\top,\\
+\bot &amp; \text{otherwise},
+\end{cases}\\
+\Val{\forall x\phi} &amp;=
+\begin{cases}
+\top &amp; \text{if every }d\in\mathcal{D}\text{ makes }\Val{\phi_{[x/d]}}=\top,\\
+\bot &amp; \text{otherwise}.
+\end{cases}
+\end{align*}
+$$</p>
+<ol start="4">
+<li>Evaluation of connectives. Use the same truth tables as in propositional logic.</li>
+</ol>
+<p>$$
+\begin{align*}
+\Val{\phi\land\psi} &amp;= \Val{\phi}\land\Val{\psi},\\
+\Val{\phi\lor\psi} &amp;= \Val{\phi}\lor\Val{\psi},\\
+\Val{\neg\phi} &amp;= \neg\Val{\phi},\\
+\Val{\phi\implies\psi} &amp;= \Val{\phi}\implies\Val{\psi},\\
+\Val{\phi\iff\psi} &amp;= \Val{\phi}\iff\Val{\psi}.
+\end{align*}
+$$</p>
+</aside>
+<p>This is all a very tedious way to say the same thing as propositional logic.
+Evaluate the leaves, which are terms.
+Then propagate upwards with the above rules.
+The truth table rules still apply, but there are some extra rules for $\forall$ and $\exists$, and these statements are about elements in the domain.</p>
+<h3 id="some-notation-and-definitions">Some Notation And Definitions</h3>
+<p>Once again we need to define a satisfying assignment and tautologies.
+But before that let us introduce more notation (crikey).</p>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Satisfying Assignment</span></div>
+  <p>We say a structure $\mathcal{M}$ satisfies a sentence $\phi$ if $\Val{\phi} = \top$, and we write it as $\mathcal{M} \models \phi$.</p>
+</aside>
+<p>Sometimes I will be lazy and just write $\phi(\mathcal{M}) = \top$ also.
+All three of the following mean the same thing.
+$$
+\mathcal{M} \models \phi, \quad \Val{\phi} = \top, \quad \phi(\mathcal{M}) = \top
+$$</p>
+<p>Now, from here we can build theories and models.</p>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Tautology</span></div>
+  <p>$\phi$ is logically valid or a tautology if all structures $\mathcal{M}$ satisfy $\phi$.</p>
+</aside>
+<h4 id="examples-of-tautologies-in-fol">Examples of Tautologies in FOL</h4>
+<p>For any signature with the unary predicate $P$, the sentence</p>
+<p>$$
+(\forall x_1 \neg P(x_1) \to \neg \exists x_1 P(x_1))
+$$</p>
+<p>is valid.</p>
+<h2 id="models-and-theories">Models and Theories</h2>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Axioms</span></div>
+  <p>A set of <strong>axioms</strong> in the first order language is a set $\Gamma$ of well-formed sentences.</p>
+</aside>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Theory For Axioms</span></div>
+  <p>Let $\Gamma$ be a set of axioms.
+Let $\mathcal{M}$ be a structure that satisfies all $\phi \in \Gamma$.
+A <strong>(first-order) theory</strong> corresponding to $\Gamma$ is the set of sentences $\Omega$ that are logical consequences of $\Gamma$.
+That is, $\Omega$ is a theory corresponding to $\Gamma$ if $\Gamma \models \Omega$.
+$\mathcal{M}$ is called a model for the theory corresponding to $\Gamma$.</p>
+</aside>
+<p>Now entailment or logical consequence is not as simple to visualise as in propositional logic, but there is nothing special going on here.
+Recall that we said in propositional logic that $\Gamma \models \Omega$ if every truth assignment $v$ that satisfied every sentence in $\Gamma$ <strong>also</strong> satisfied <strong>every</strong> sentence in $\Omega$.
+The <em>exact</em> same thing is happening again.
+We write $\Gamma \models \Omega$ if every structure $\mathcal{M}$ that satisfies every $\phi \in \Gamma$ also satisfies every $\psi \in \Omega$.</p>
+<p>We will do some example theories like Group Theory and Peano Arithmetic at the end of the post.
+For now we proceed to deduction rules.</p>
+<h2 id="formal-proofs-in-fol-deduction-rules">Formal Proofs In FOL (Deduction Rules)</h2>
+<p>We have entailment, but that is once again the business of going over all $\mathcal{M}$ and checking if the formula holds.
+This is no good to us.
+So we will come up with a proof system, and then prove it is complete and sound just like we did with the propositional proof system.
+In fact we will keep all the deduction rules we defined earlier, and add 6 new ones.
+Before we can state them, we need to understand what bound variables and free variables mean, and we will define the idea of scope.
+Assume I have the following formula $$\phi:=\forall y\psi=\forall y\forall x((x&gt;0)\land(y&gt;1))$$</p>
+<p>where $\psi:=\forall x\theta$ and $\theta:=(x&gt;0)\land(y&gt;1)$.</p>
+<p><img src="https://randomwalks.xyz/blog/formal-methods/first-order-logic/./bound-free-parse-tree.svg" alt="Parse tree of phi, with psi and theta labelled at their subtree roots" /></p>
+<p>The scope of a quantifier is the formula immediately following it.
+In $\phi$, $\forall y$ has scope $\psi$, and $\forall x$ has scope $\theta$.
+In $\psi$, the occurrence of the variable $x$ is bound by $\forall x$, while the occurrence of $y$ is free. In $\phi$, $\forall y$ binds $y$ as well, so $\phi$ is a sentence.</p>
+<p>We can now define substitution using free occurrences.
+For a formula $\phi$, variable $v$, and term $t$, write $\phi[v/t]$ for the result of replacing the free occurrences of $v$ in $\phi$ with $t$.
+For a formula $\phi$ and terms $t,u$, write $\phi[t/^{\ast}u]$ for the result of replacing any chosen occurrences of $t$ in $\phi$ with $u$.
+For example, if $\phi:=(v&gt;0)$ and $t:=1$, then $\phi[v/1]=(1&gt;0)$.</p>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Universal Elimination</span></div>
+  <p>From $\forall x\phi$, we may infer $\phi[x/t]$ by replacing the occurrences of $x$ bound by this $\forall x$, provided no variable in $t$ becomes bound in the result.</p>
+<p>$$
+\begin{array}{rll}
+m. &amp; \forall x\phi &amp; \\
+&amp; \vdots &amp; \\
+n. &amp; \phi[x/t] &amp; \forall\mathsf{E}\ m
+\end{array}
+$$</p>
+</aside>
+<p>Suppose the premise is $\forall x\phi$, where $\psi:=(x&gt;0)$, $\theta:=\exists y(y&gt;x)$, and $\phi:=\psi\lor\theta$.
+The two occurrences of $x$ are free in $\phi$ and bound by the outer $\forall x$ in $\forall x\phi$.</p>
+<ol>
+<li>
+<p>Take $t:=S(x)$. Substituting $x/t$ in $\phi$ gives $\phi[x/t]=(S(x)&gt;0)\lor\exists y(y&gt;S(x))$. This is legal because neither inserted occurrence of $x$ becomes bound by $\exists y$.</p>
+</li>
+<li>
+<p>Take $t:=y$. Substituting $x/t$ in $\phi$ would give $(y&gt;0)\lor\exists y(y&gt;y)$. This is not legal because the $x$ replaced inside $\theta$ lies in the scope of $\exists y$, which would bind the inserted $y$.</p>
+</li>
+</ol>
+<p>An <strong>undischarged assumption</strong> is an assumption at the start of a subproof that remains open at the current proof line.</p>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Universal Introduction</span></div>
+  <p>If $v$ occurs free in $\phi$ and does not occur in any premise or undischarged assumption, we may infer $\forall x\phi[v/x]$ from $\phi$.</p>
+<p>$$
+\begin{array}{rll}
+m. &amp; \phi &amp; \\
+&amp; \vdots &amp; \\
+n. &amp; \forall x\phi[v/x] &amp; \forall\mathsf{I}\ m
+\end{array}
+$$</p>
+</aside>
+<p>Suppose $\phi:=\forall x((v&gt;0)\land(x&gt;0))$ has been derived, with $v$ absent from every premise and undischarged assumption.
+In $\phi$, the occurrence of $v$ is free, while the occurrence of $x$ is bound by $\forall x$.
+Universal Introduction gives $\forall y\phi[v/y]=\forall y\forall x((y&gt;0)\land(x&gt;0))$.</p>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Existential Introduction</span></div>
+  <p>If $t$ occurs in $\phi$ and $x$ does not occur in $\phi$, we may infer $\exists x\phi[t/^{\ast}x]$ from $\phi$.</p>
+<p>$$
+\begin{array}{rll}
+m. &amp; \phi &amp; \\
+&amp; \vdots &amp; \\
+n. &amp; \exists x\phi[t/^{\ast}x] &amp; \exists\mathsf{I}\ m
+\end{array}
+$$</p>
+</aside>
+<p>If $1&gt;0$ appears in a proof, take $t:=1$ and infer $\exists x(x&gt;0)$ by replacing $1$ with $x$.</p>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Existential Elimination</span></div>
+  <p>Let $v$ occur in neither $\phi$ nor $\psi$. If a subproof assumes $\phi[x/v]$ and derives $\psi$, we may infer $\psi$ from $\exists x\phi$.</p>
+<p>$$
+\begin{array}{rll}
+i. &amp; \exists x\phi &amp; \\
+&amp; \begin{array}{|rll} j. &amp; \phi[x/v] &amp; \mathsf{AS} \\ &amp; \vdots &amp; \\ k. &amp; \psi &amp; \end{array} &amp; \\
+&amp; \vdots &amp; \\
+n. &amp; \psi &amp; \exists\mathsf{E}\ i, j\text{-}k
+\end{array}
+$$</p>
+</aside>
+<p>$\exists x((x&gt;0)\land(x&gt;1))\vdash\exists y(y&gt;0)$.</p>
+<p>$$
+\begin{array}{rll}
+1. &amp; \exists x((x&gt;0)\land(x&gt;1)) &amp; \mathsf{PR} \\
+\begin{array}{r} 2. \\ 3. \\ 4. \end{array} &amp; \qquad\begin{array}{|l} (v&gt;0)\land(v&gt;1) \\ v&gt;0 \\ \exists y(y&gt;0) \end{array} &amp; \begin{array}{l} \mathsf{AS} \\ \land\mathsf{E}\ 2 \\ \exists\mathsf{I}\ 3 \end{array} \\
+5. &amp; \exists y(y&gt;0) &amp; \exists\mathsf{E}\ 1, 2\text{-}4
+\end{array}
+$$</p>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Identity Introduction</span></div>
+  <p>For any term $t$, we may write $t=t$ on any line of a proof.</p>
+<p>$$
+\begin{array}{rll}
+n. &amp; t=t &amp; =\mathsf{I}
+\end{array}
+$$</p>
+</aside>
+<aside class="callout theorem-block callout-definition thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— Identity Elimination</span></div>
+  <p>From $t=u$ and $\phi$, we may replace any chosen occurrences of $t$ with $u$, or of $u$ with $t$, in $\phi$.</p>
+<p>$$
+\begin{array}{rll}
+k. &amp; t=u &amp; \\
+l. &amp; \phi &amp; \\
+&amp; \vdots &amp; \\
+n. &amp; \phi[t/^{\ast}u] &amp; =\mathsf{E}\ k, l
+\end{array}
+$$</p>
+<p>or</p>
+<p>$$
+\begin{array}{rll}
+k. &amp; t=u &amp; \\
+l. &amp; \phi &amp; \\
+&amp; \vdots &amp; \\
+n. &amp; \phi[u/^{\ast}t] &amp; =\mathsf{E}\ k, l
+\end{array}
+$$</p>
+</aside>
+<h2 id="examples-of-using-our-system">Examples of Using Our System</h2>
+<p>In the proofs below, $v$ is a fresh variable.</p>
+<aside class="callout theorem-block callout-theorem thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— De Morgan’s Laws</span></div>
+  <p>$\forall x\neg\phi\vdash\neg\exists x\phi$.</p>
+</aside>
+<aside class="callout callout-proof">
+  <div class="proof-header">Proof</div>
+  <p>$$
+\begin{array}{rll}
+1. &amp; \forall x\neg\phi &amp; \mathsf{PR} \\
+2. &amp; \quad\lceil\ \exists x\phi &amp; \mathsf{AS} \\
+3. &amp; \quad\mid\quad\lceil\ \phi[x/v] &amp; \mathsf{AS} \\
+4. &amp; \quad\mid\quad\mid\ \neg\phi[x/v] &amp; \forall\mathsf{E}\ 1 \\
+5. &amp; \quad\mid\quad\lfloor\ \bot &amp; \neg\mathsf{E}\ 3, 4 \\
+6. &amp; \quad\lfloor\ \bot &amp; \exists\mathsf{E}\ 2, 3\text{-}5 \\
+7. &amp; \neg\exists x\phi &amp; \neg\mathsf{I}\ 2\text{-}6
+\end{array}
+$$</p>
+  <div class="qed" aria-label="End of proof">□</div>
+</aside>
+<aside class="callout theorem-block callout-theorem thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— De Morgan’s Laws</span></div>
+  <p>$\exists x\neg\phi\vdash\neg\forall x\phi$.</p>
+</aside>
+<aside class="callout callout-proof">
+  <div class="proof-header">Proof</div>
+  <p>$$
+\begin{array}{rll}
+1. &amp; \exists x\neg\phi &amp; \mathsf{PR} \\
+2. &amp; \quad\lceil\ \forall x\phi &amp; \mathsf{AS} \\
+3. &amp; \quad\mid\quad\lceil\ \neg\phi[x/v] &amp; \mathsf{AS} \\
+4. &amp; \quad\mid\quad\mid\ \phi[x/v] &amp; \forall\mathsf{E}\ 2 \\
+5. &amp; \quad\mid\quad\lfloor\ \bot &amp; \neg\mathsf{E}\ 4, 3 \\
+6. &amp; \quad\lfloor\ \bot &amp; \exists\mathsf{E}\ 1, 3\text{-}5 \\
+7. &amp; \neg\forall x\phi &amp; \neg\mathsf{I}\ 2\text{-}6
+\end{array}
+$$</p>
+  <div class="qed" aria-label="End of proof">□</div>
+</aside>
+<aside class="callout theorem-block callout-theorem thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— De Morgan’s Laws</span></div>
+  <p>$\neg\forall x\phi\vdash\exists x\neg\phi$.</p>
+</aside>
+<aside class="callout callout-proof">
+  <div class="proof-header">Proof</div>
+  <p>$$
+\begin{array}{rll}
+1. &amp; \neg\forall x\phi &amp; \mathsf{PR} \\
+2. &amp; \quad\lceil\ \neg\exists x\neg\phi &amp; \mathsf{AS} \\
+3. &amp; \quad\mid\quad\lceil\ \neg\phi[x/v] &amp; \mathsf{AS} \\
+4. &amp; \quad\mid\quad\mid\ \exists x\neg\phi &amp; \exists\mathsf{I}\ 3 \\
+5. &amp; \quad\mid\quad\lfloor\ \bot &amp; \neg\mathsf{E}\ 4, 2 \\
+6. &amp; \quad\mid\ \phi[x/v] &amp; \mathsf{RAA}\ 3\text{-}5 \\
+7. &amp; \quad\mid\ \forall x\phi &amp; \forall\mathsf{I}\ 6 \\
+8. &amp; \quad\lfloor\ \bot &amp; \neg\mathsf{E}\ 7, 1 \\
+9. &amp; \exists x\neg\phi &amp; \mathsf{RAA}\ 2\text{-}8
+\end{array}
+$$</p>
+  <div class="qed" aria-label="End of proof">□</div>
+</aside>
+<aside class="callout theorem-block callout-theorem thm-numbered">
+  <div class="thm-header"><span class="thm-label"></span>
+    <span class="thm-title">— De Morgan’s Laws</span></div>
+  <p>$\neg\exists x\phi\vdash\forall x\neg\phi$.</p>
+</aside>
+<aside class="callout callout-proof">
+  <div class="proof-header">Proof</div>
+  <p>$$
+\begin{array}{rll}
+1. &amp; \neg\exists x\phi &amp; \mathsf{PR} \\
+2. &amp; \quad\lceil\ \phi[x/v] &amp; \mathsf{AS} \\
+3. &amp; \quad\mid\ \exists x\phi &amp; \exists\mathsf{I}\ 2 \\
+4. &amp; \quad\lfloor\ \bot &amp; \neg\mathsf{E}\ 3, 1 \\
+5. &amp; \neg\phi[x/v] &amp; \neg\mathsf{I}\ 2\text{-}4 \\
+6. &amp; \forall x\neg\phi &amp; \forall\mathsf{I}\ 5
+\end{array}
+$$</p>
+  <div class="qed" aria-label="End of proof">□</div>
+</aside>
+<h2 id="resources">Resources</h2>
+<ol>
+<li><a rel="noopener noreferrer external" target="_blank" href="https://www.cl.cam.ac.uk/teaching/1213/LogicProof/logic-notes.pdf#page=4">Paulson’s Cambridge notes</a></li>
+<li><a rel="noopener noreferrer external" target="_blank" href="https://cs.uwaterloo.ca/~eblais/cs245e/f25/fol-semantics">Eric Blais’ notes on FOL semantics</a></li>
+</ol>
+
+    </div>
+  </div>
+</article>
+
+  </main>
+
+  <footer class="site-footer">
+    <!-- <div> -->
+    <!--   <h2>Working Notes</h2> -->
+    <!--   <p>Something to say</p> -->
+    <!-- </div> -->
+    
+    <!-- <div> -->
+    <!--   <h2>Elsewhere</h2> -->
+    <!--   <ul> -->
+    <!--     <li><a href="https://randomwalks.xyz/atom.xml">Atom feed</a></li> -->
+    <!--     <li><a href="https://randomwalks.xyz/tags">Browse by tag</a></li> -->
+    <!--   </ul> -->
+    <!-- </div> -->
+    
+  </footer>
+
+  <script>
+    document.querySelectorAll('pre').forEach(function (pre) {
+      if (!pre.querySelector('code')) return;
+      var button = document.createElement('button');
+      button.className = 'copy-code';
+      button.type = 'button';
+      button.textContent = 'Copy';
+      button.addEventListener('click', function () {
+        var clone = pre.querySelector('code').cloneNode(true);
+        clone.querySelectorAll('.giallo-ln').forEach(function (line) { line.remove(); });
+        navigator.clipboard.writeText(clone.textContent).then(function () {
+          button.textContent = 'Copied';
+          window.setTimeout(function () { button.textContent = 'Copy'; }, 1400);
+        });
+      });
+      pre.appendChild(button);
+    });
+  </script>
+  <script>
+    window.addEventListener('load', function () {
+      function containShortcodeMath() {
+        var selector =
+          '.callout mjx-container[display="true"], ' +
+          '.comparison-dual mjx-container[display="true"], ' +
+          '.comparison-single mjx-container[display="true"]';
+
+        function wrap(equation) {
+          if (equation.parentElement.classList.contains('shortcode-math-scroll')) return;
+          var boundary = document.createElement('span');
+          boundary.className = 'shortcode-math-scroll';
+          equation.before(boundary);
+          boundary.appendChild(equation);
+        }
+
+        document.querySelectorAll(selector).forEach(wrap);
+
+        document.querySelectorAll(
+          '.callout mjx-container:not([display="true"]), ' +
+          '.comparison-dual mjx-container:not([display="true"]), ' +
+          '.comparison-single mjx-container:not([display="true"])'
+        ).forEach(function (equation) {
+          var line = equation.closest('li, p') || equation.parentElement;
+          if (equation.getBoundingClientRect().width > line.clientWidth) wrap(equation);
+        });
+      }
+
+      if (window.MathJax && MathJax.startup && MathJax.startup.promise) {
+        MathJax.startup.promise.then(containShortcodeMath);
+      } else {
+        containShortcodeMath();
+      }
+    });
+  </script>
+  <script>
+    (function () {
+      var prose = document.querySelector('.prose');
+      if (!prose || prose.querySelector('.bibliography')) return;
+
+      var citations = prose.querySelectorAll('a.citation[data-cite-key]');
+      if (!citations.length) return;
+
+      var bibliography = document.createElement('div');
+      var heading = document.createElement('h2');
+      var list = document.createElement('ol');
+      var seen = new Set();
+
+      bibliography.className = 'bibliography';
+      heading.textContent = 'References';
+      bibliography.append(heading, list);
+
+      citations.forEach(function (citation) {
+        var key = citation.dataset.citeKey;
+        if (!key || seen.has(key)) return;
+        seen.add(key);
+
+        var item = document.createElement('li');
+        var title = document.createElement('span');
+        var authors = citation.dataset.citeAuthors;
+        var venue = citation.dataset.citeVenue;
+        var year = citation.dataset.citeYear;
+
+        item.id = 'ref-' + key;
+        if (authors) item.append(document.createTextNode(authors + '. '));
+        title.className = 'bib-title';
+        title.textContent = citation.dataset.citeTitle;
+        item.append(title);
+        if (citation.dataset.citeTitle) item.append(document.createTextNode('.'));
+        if (venue) {
+          var venueElement = document.createElement('em');
+          venueElement.textContent = venue;
+          item.append(document.createTextNode(' '), venueElement);
+        }
+        if (year) item.append(document.createTextNode((venue ? ', ' : ' ') + year));
+        item.append(document.createTextNode('.'));
+        list.appendChild(item);
+      });
+
+      prose.appendChild(bibliography);
+    })();
+
+    document.addEventListener('click', function (event) {
+      var back = event.target.closest('.bib-back');
+      if (back) {
+        event.preventDefault();
+        var source = document.getElementById(back.getAttribute('data-source'));
+        if (source) source.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      var link = event.target.closest('a.citation[href^="#ref-"]');
+      if (!link) return;
+
+      event.preventDefault();
+      document.querySelectorAll('.citation-highlight').forEach(function (item) {
+        item.classList.remove('citation-highlight');
+      });
+      document.querySelectorAll('.bib-back').forEach(function (item) { item.remove(); });
+
+      var target = document.getElementById(decodeURIComponent(link.getAttribute('href').slice(1)));
+      if (!target) return;
+
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target.classList.add('citation-highlight');
+
+      if (!link.id) link.id = 'cite-source-' + target.id;
+      var arrow = document.createElement('a');
+      arrow.className = 'bib-back';
+      arrow.setAttribute('data-source', link.id);
+      arrow.setAttribute('href', '#' + link.id);
+      arrow.setAttribute('aria-label', 'Back to citation');
+      arrow.textContent = ' ↩';
+      target.appendChild(arrow);
+    });
+  </script>
+  <script>
+    // Expose the pinned header's height so sticky elements and anchor jumps sit below it.
+    (function () {
+      var header = document.querySelector('.site-header');
+      if (!header) return;
+      function update() {
+        document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+      }
+      update();
+      if (window.ResizeObserver) new ResizeObserver(update).observe(header);
+      else window.addEventListener('resize', update);
+    })();
+  </script>
+  <script defer src="https://randomwalks.xyz/search.js?h=fc484d91e37c4f6c4c2a"></script>
+  
+<script defer src="https://randomwalks.xyz/tag-colours.js?h=862d01e15ac82a14daed"></script>
+
+
+
+<script>
+  (function () {
+    var prose = document.querySelector('.prose');
+    if (!prose) return;
+
+    var references = prose.querySelectorAll('.footnote-reference');
+    var footnotes = prose.querySelector('.footnotes');
+    if (!footnotes) return;
+
+    function removeRedundantFootnoteHeading() {
+      var heading = prose.querySelector('#footnotes-and-references');
+      if (!heading || heading.nextElementSibling !== footnotes) return;
+
+      heading.remove();
+      document.querySelectorAll('.contents a[href="#footnotes-and-references"]').forEach(function (link) {
+        var item = link.closest('li');
+        if (item) item.remove();
+      });
+    }
+
+    if (!references.length) {
+      if (!footnotes.querySelector('li')) {
+        removeRedundantFootnoteHeading();
+        footnotes.remove();
+      }
+      return;
+    }
+
+    var transformed = 0;
+    references.forEach(function (reference) {
+      var link = reference.querySelector('a');
+      if (!link) return;
+
+      var targetId = new URL(link.href, document.baseURI).hash.slice(1);
+      var definition = targetId ? document.getElementById(targetId) : null;
+      if (!definition) return;
+
+      transformed += 1;
+      var noteId = 'sidenote-' + transformed;
+      var clone = definition.cloneNode(true);
+      clone.querySelectorAll('a').forEach(function (candidate) {
+        if (new URL(candidate.href, document.baseURI).hash.indexOf('#fr-') === 0) candidate.remove();
+      });
+
+      var noteBody = Array.from(clone.children).map(function (child) {
+        return child.tagName === 'P' ? child.innerHTML : child.outerHTML;
+      }).join(' ');
+
+      var number = document.createElement('button');
+      number.type = 'button';
+      number.className = 'sidenote-number';
+      number.textContent = link.textContent;
+      number.setAttribute('aria-expanded', 'false');
+      number.setAttribute('aria-controls', noteId);
+      number.setAttribute('aria-label', 'Show footnote ' + link.textContent);
+
+      var note = document.createElement('span');
+      note.className = 'sidenote';
+      note.id = noteId;
+      note.innerHTML = '<span class="sidenote-num">' + link.textContent + '.</span> ' + noteBody;
+
+      number.addEventListener('click', function () {
+        var open = note.classList.toggle('is-open');
+        number.setAttribute('aria-expanded', String(open));
+      });
+
+      reference.replaceWith(number, note);
+    });
+
+    if (transformed) {
+      prose.classList.add('footnotes-are-sidenotes');
+      removeRedundantFootnoteHeading();
+    }
+  })();
+</script>
+
+
+
+</body>
+</html>
