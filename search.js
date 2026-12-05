@@ -150,6 +150,12 @@
         return response.json();
       })
       .then(function (data) {
+        var localEntries = Array.from(document.querySelectorAll('[data-local-search-entry]')).map(function (element) {
+          return { title: element.dataset.title, path: element.dataset.path };
+        });
+        data = Array.from(new Map(data.concat(localEntries).map(function (entry) {
+          return [entry.path, entry];
+        })).values());
         entries = data.filter(function (entry) { return entry.title && entry.path; });
         render();
       })
